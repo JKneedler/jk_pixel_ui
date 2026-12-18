@@ -20,16 +20,19 @@ void showAmountToast(
   Color? textColor,
 }) {
   final overlay = Overlay.of(context);
+  // The overlay sits above whatever theme, font and pixel style the caller
+  // is drawn in; carry those across so the toast matches it.
+  final themes = InheritedTheme.capture(from: context, to: overlay.context);
   late OverlayEntry entry;
   entry = OverlayEntry(
-    builder: (context) => _AmountToast(
+    builder: (context) => themes.wrap(_AmountToast(
       amount: amount,
       label: label,
       prefix: prefix,
       buttonColor: buttonColor,
       textColor: textColor,
       onDone: () => entry.remove(),
-    ),
+    )),
   );
   overlay.insert(entry);
 }

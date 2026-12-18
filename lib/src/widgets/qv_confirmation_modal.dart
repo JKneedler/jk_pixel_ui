@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'qv_button.dart';
 import 'qv_metal_corner_border.dart';
 import 'qv_text_styles.dart';
+import '../style/qv_pixel_glyph.dart';
+import '../style/qv_pixel_style_scope.dart';
 
 /// Generic destructive-action confirmation dialog, matching
 /// QuestFleeConfirmationModal's look but parameterized for reuse (e.g. the
@@ -41,11 +43,14 @@ class QvConfirmationModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final bubble = QvPixelStyleScope.of(context)?.bubbleLayout ?? false;
     return Center(
       child: SizedBox(
         width: 360,
         height: 280,
         child: QvMetalCornerBorder(
+          // Bubble: dialogs sit on the raised container colour, like sheets.
+          color: bubble ? colorScheme.surfaceContainer : null,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Column(
             children: [
@@ -59,24 +64,40 @@ class QvConfirmationModal extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         title,
-                        style: QvTextStyles.heading,
+                        style: bubble
+                            ? QvTextStyles.heading
+                                .copyWith(color: colorScheme.onSurface)
+                            : QvTextStyles.heading,
                       ),
                     ),
                   )),
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: SizedBox(
-                      width: 20,
-                      height: 40,
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: Text(
-                          'x',
-                          style: QvTextStyles.display
-                              .copyWith(fontWeight: FontWeight.w500),
-                        ),
-                      ),
-                    ),
+                    behavior: HitTestBehavior.opaque,
+                    child: bubble
+                        ? SizedBox(
+                            width: 32,
+                            height: 54,
+                            child: Center(
+                              child: QvPixelGlyph(
+                                type: QvPixelGlyphType.close,
+                                size: 16,
+                                color: colorScheme.onSurface,
+                              ),
+                            ),
+                          )
+                        : SizedBox(
+                            width: 20,
+                            height: 40,
+                            child: Align(
+                              alignment: Alignment.topCenter,
+                              child: Text(
+                                'x',
+                                style: QvTextStyles.display
+                                    .copyWith(fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                          ),
                   ),
                 ],
               ),
@@ -106,8 +127,11 @@ class QvConfirmationModal extends StatelessWidget {
                 child: Center(
                   child: Text(
                     confirmLabel,
-                    style: QvTextStyles.overlay
-                        .copyWith(color: colorScheme.secondary),
+                    style: bubble
+                        ? QvTextStyles.subtitle
+                            .copyWith(color: colorScheme.onPrimary)
+                        : QvTextStyles.overlay
+                            .copyWith(color: colorScheme.secondary),
                   ),
                 ),
               ),
