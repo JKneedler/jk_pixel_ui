@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'qv_button.dart';
 import 'qv_text_styles.dart';
-import '../style/qv_pixel_style_scope.dart';
 
 // Shows a transient "<prefix> N <label>" pill about a third of the way down
 // the screen — e.g. an app might call this as showAmountToast(context,
@@ -142,9 +141,7 @@ class _AmountToastState extends State<_AmountToast>
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                 child: Text(
                   '${widget.prefix} ${widget.amount} ${widget.label}',
-                  style: ((QvPixelStyleScope.of(context)?.bubbleLayout ?? false)
-                          ? QvType.body
-                          : QvTextStyles.sectionTitle).copyWith(
+                  style: QvType.body.copyWith(
                     color: resolvedTextColor,
                     // Without an explicit line-height multiplier, Text
                     // falls back to the font's own natural ascent+descent —

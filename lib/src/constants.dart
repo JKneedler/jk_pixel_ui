@@ -15,11 +15,8 @@ const GRAY_FILTER_MATRIX = <double>[
 
 // A theme's full color set — Main, Light Accent, and Dark Accent for each
 // of the 4 core roles (Primary/Secondary/Surface/Surface Container). These
-// 12 values are the single source of truth: whatever shade a theming pass
-// bakes into a theme's PNGs is recorded here too, so it stays readable from
-// code (e.g. AppTheme.primaryDark) without reverse-engineering it from an
-// image. Border is deliberately NOT part of this — it's a fixed universal
-// #000000 across every theme, not theme-dependent.
+// 12 values, plus the text colour, are all a theme is: everything is drawn
+// from them.
 class AppTheme {
   final String id;
   final String displayName;
@@ -36,11 +33,10 @@ class AppTheme {
   final Color surfaceContainerLight;
   final Color surfaceContainerDark;
 
-  /// Readable text for code-drawn (bubble) styles — its own colour, not a
-  /// tint of Primary, so text stays legible on light and dark themes
-  /// alike and the accent is left for things that should stand out.
-  /// Null falls back to the classic rule (Primary's Light Accent).
-  final Color? textMain;
+  /// Readable text: its own colour, not a tint of Primary, so text stays
+  /// legible on light and dark themes alike and the accent is left for
+  /// things that should stand out. Muted text is this at reduced alpha.
+  final Color textMain;
 
   const AppTheme({
     required this.id,
@@ -57,38 +53,25 @@ class AppTheme {
     required this.surfaceContainerMain,
     required this.surfaceContainerLight,
     required this.surfaceContainerDark,
-    this.textMain,
+    required this.textMain,
   });
-
-  Color get text => textMain ?? primaryLight;
 
   /// Whether the page background is a light colour.
   bool get isLight => surfaceMain.computeLuminance() > 0.5;
 
-  /// [colorScheme] for code-drawn (bubble) styles: text reads from [text]
-  /// instead of borrowing Primary's tones. Muted text is the same colour
-  /// at reduced alpha.
-  ColorScheme get bubbleColorScheme => colorScheme.copyWith(
-        brightness: isLight ? Brightness.light : Brightness.dark,
-        onSurface: text,
-        onSecondary: text,
-      );
-
-  // onPrimary/onSecondary/onSurface each deliberately track another role's
-  // tone for contrast rather than being independent inputs: onPrimary uses
-  // Surface's Main, onSecondary uses Primary's Main, onSurface uses
-  // Primary's Light Accent. The remaining fields are still-unnamed Material
-  // placeholder grays, not theme-dependent.
+  // onPrimary tracks Surface's Main for contrast; onSecondary and onSurface
+  // are the theme's text colour. The remaining fields are still-unnamed
+  // Material placeholder grays, not theme-dependent.
   ColorScheme get colorScheme => ColorScheme(
-        brightness: Brightness.dark,
+        brightness: isLight ? Brightness.light : Brightness.dark,
         primary: primaryMain,
         onPrimary: surfaceMain,
         secondary: secondaryMain,
-        onSecondary: primaryMain,
+        onSecondary: textMain,
         error: const Color(0xffd83030),
         onError: const Color(0xffeeeeee),
         surface: surfaceMain,
-        onSurface: primaryLight,
+        onSurface: textMain,
         primaryContainer: const Color(0xff222222),
         surfaceContainerHigh: const Color(0xff383838),
         surfaceContainer: surfaceContainerMain,
@@ -156,57 +139,3 @@ const Map<String, AppTheme> APP_THEMES = {
 };
 
 const String DEFAULT_THEME_ID = 'charcoal-gold';
-
-// 9-slice (centerSlice) border/button asset families. All source PNGs are
-// 64x64 at scale 1.0. A widget rendered smaller than a family's min size
-// makes Flutter's centerSlice math collapse to zero and throws "centerSlice
-// was used with a BoxFit that does not guarantee that the image is fully
-// visible" — regardless of BoxFit. Keep each *_SLICE in sync with its PNG's
-// actual border inset if the art changes.
-//
-// Each *_MIN_SIZE must be STRICTLY GREATER than its slice's border inset
-// (inputSize - centerSlice.size), not merely >=. Flutter computes
-// outputSize = widgetSize - sliceBorder and requires outputSize > 0; at
-// exactly widgetSize == sliceBorder, outputSize is 0 and the same assertion
-// still fires. The values below add a few px of headroom past the bare
-// mathematical floor so the stretchy middle isn't zero-width either.
-const STANDARD_BORDER_SLICE = Rect.fromLTWH(16, 16, 32, 32);
-const STANDARD_BORDER_MIN_SIZE = Size(36, 36);
-
-const METAL_CORNER_BORDER_SLICE = Rect.fromLTWH(28, 28, 8, 8);
-const METAL_CORNER_BORDER_MIN_SIZE = Size(60, 60);
-
-const SMALL_BAR_SLICE = Rect.fromLTWH(8, 8, 48, 48);
-const SMALL_BAR_MIN_SIZE = Size(20, 20);
-
-const MINI_BAR_SLICE = Rect.fromLTWH(6, 6, 52, 52);
-const MINI_BAR_MIN_SIZE = Size(22, 22);
-
-// Smaller-than-standard 9-slice geometry, shared by QvBar (both its fill
-// bar image and its inset background) and QvInsetBackground's own optional
-// `size` — anything using a background-<type>-<suffix>.png asset family
-// instead of the bare background-<type>.png one. Lives here (not on either
-// widget) so both can reference the same small/mini definitions without
-// one importing the other.
-enum QvBarSize {
-  small(
-    assetSuffix: 'small',
-    slice: SMALL_BAR_SLICE,
-    minSize: SMALL_BAR_MIN_SIZE,
-  ),
-  mini(
-    assetSuffix: 'mini',
-    slice: MINI_BAR_SLICE,
-    minSize: MINI_BAR_MIN_SIZE,
-  );
-
-  final String assetSuffix;
-  final Rect slice;
-  final Size minSize;
-
-  const QvBarSize({
-    required this.assetSuffix,
-    required this.slice,
-    required this.minSize,
-  });
-}
