@@ -75,7 +75,7 @@ void main() {
   test('style lookup falls back to classic (null)', () {
     expect(qvPixelStyleById(null), isNull);
     expect(qvPixelStyleById('no-such-style'), isNull);
-    expect(qvPixelStyleById('flat-chip')?.displayName, 'Flat Chip');
+    expect(qvPixelStyleById('soft-bubble')?.displayName, 'Soft Bubble');
   });
 
   const sizes = [

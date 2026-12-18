@@ -143,31 +143,6 @@ const List<QvPixelStyle> QV_PIXEL_STYLES = [
     shadow: 1,
     bubbleLayout: true,
   ),
-  QvPixelStyle(
-    id: 'flat-chip',
-    displayName: 'Flat Chip',
-    radius: 8,
-    outline: QvPixelOutline.none,
-    highlight: QvPixelHighlight.none,
-    shadow: 1,
-  ),
-  QvPixelStyle(
-    id: 'slim-outline',
-    displayName: 'Slim Outline',
-    radius: 5,
-    outline: QvPixelOutline.black,
-    highlight: QvPixelHighlight.bevel,
-    shadow: 1,
-  ),
-  QvPixelStyle(
-    id: 'keycap',
-    displayName: 'Keycap',
-    px: 3,
-    radius: 5,
-    outline: QvPixelOutline.black,
-    highlight: QvPixelHighlight.topLine,
-    lip: 2,
-  ),
 ];
 
 /// Null (including for an unknown id) means the classic PNG look.
