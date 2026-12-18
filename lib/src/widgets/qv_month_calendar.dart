@@ -111,6 +111,11 @@ class QvMonthCalendar extends StatelessWidget {
                       i - leadingBlanks + 1)
           ];
     final arrowSize = bubble ? 44.0 : 36.0;
+    // Bubble: on a raised card (recessed pieces in the page colour) the
+    // arrows take the page colour too, so they don't vanish into the card.
+    final arrowColor = bubble && insetType == QvInsetBackgroundType.surface
+        ? ButtonColor.surface
+        : ButtonColor.surfaceContainer;
 
     return Column(
       children: [
@@ -122,7 +127,7 @@ class QvMonthCalendar extends StatelessWidget {
               QvButton(
                 width: arrowSize,
                 height: arrowSize,
-                buttonColor: ButtonColor.surfaceContainer,
+                buttonColor: arrowColor,
                 onTap: () => onMonthChanged(-1),
                 child: Icon(
                     bubble
@@ -173,7 +178,7 @@ class QvMonthCalendar extends StatelessWidget {
               QvButton(
                 width: arrowSize,
                 height: arrowSize,
-                buttonColor: ButtonColor.surfaceContainer,
+                buttonColor: arrowColor,
                 onTap: () => onMonthChanged(1),
                 child: Icon(
                     bubble
