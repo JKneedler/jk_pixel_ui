@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import '../style/qv_icon.dart';
 import 'qv_button.dart';
 import 'qv_inset_background.dart';
 import 'qv_text_styles.dart';
@@ -127,8 +128,8 @@ class QvMonthCalendar extends StatelessWidget {
                 height: arrowSize,
                 buttonColor: arrowColor,
                 onTap: () => onMonthChanged(-1),
-                child: Icon(Symbols.chevron_left_rounded,
-                    color: colorScheme.onSurface, size: 20),
+                child: QvIcon(QvIcons.chevronLeft,
+                    color: colorScheme.onSurface, size: 16),
               ),
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -140,7 +141,7 @@ class QvMonthCalendar extends StatelessWidget {
                     child: QvInsetBackground(
                       type: insetType,
                       padding: EdgeInsets.fromLTRB(
-                          16, 4, onHeaderTap != null ? 8 : 16, 4),
+                          16, 4, onHeaderTap != null ? 12 : 16, 4),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -150,16 +151,17 @@ class QvMonthCalendar extends StatelessWidget {
                             style: QvType.body
                                 .copyWith(color: colorScheme.onSurface),
                           ),
-                          if (onHeaderTap != null)
-                            Icon(
+                          if (onHeaderTap != null) ...[
+                            const SizedBox(width: 8),
+                            QvIcon(
                               weekOnly
-                                  ? Symbols.keyboard_arrow_down_rounded
-                                  : Symbols.keyboard_arrow_up_rounded,
+                                  ? QvIcons.chevronDown
+                                  : QvIcons.chevronUp,
                               color:
                                   colorScheme.onSurface.withValues(alpha: 0.6),
-                              size: 20,
-                              weight: 700,
+                              size: 12,
                             ),
+                          ],
                         ],
                       ),
                     ),
@@ -171,8 +173,8 @@ class QvMonthCalendar extends StatelessWidget {
                 height: arrowSize,
                 buttonColor: arrowColor,
                 onTap: () => onMonthChanged(1),
-                child: Icon(Symbols.chevron_right_rounded,
-                    color: colorScheme.onSurface, size: 20),
+                child: QvIcon(QvIcons.chevronRight,
+                    color: colorScheme.onSurface, size: 16),
               ),
             ],
           ),

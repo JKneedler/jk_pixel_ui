@@ -118,12 +118,11 @@ void main() {
       ));
       expect(tester.takeException(), isNull, reason: '$type');
     }
-    for (final type in QvPixelGlyphType.values) {
+    for (final icon in QvIcons.all) {
       await tester.pumpWidget(_host(
-        child:
-            QvPixelGlyph(type: type, size: 18, color: const Color(0xFFFFFFFF)),
+        child: QvIcon(icon, size: 18, color: const Color(0xFFFFFFFF)),
       ));
-      expect(tester.takeException(), isNull, reason: '$type');
+      expect(tester.takeException(), isNull, reason: icon.asset);
     }
   });
 

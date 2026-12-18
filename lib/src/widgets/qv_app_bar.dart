@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
+import '../style/qv_icon.dart';
 import 'qv_inset_background.dart';
 import 'qv_text_styles.dart';
 
 class QvAppBarButton {
-  final String button;
+  final QvIconData icon;
   final VoidCallback onTap;
 
-  QvAppBarButton({required this.button, required this.onTap});
+  QvAppBarButton({required this.icon, required this.onTap});
 }
-
-// The back chevron and trailing button are single characters standing in
-// for icons, so they are sized as icons rather than from the text scale.
-const _glyphStyle = TextStyle(fontSize: 26);
 
 class QvAppBar extends StatelessWidget {
   const QvAppBar({
@@ -52,13 +49,9 @@ class QvAppBar extends StatelessWidget {
                 height: 40,
                 child: onBackButtonPressed == null
                     ? SizedBox.shrink()
-                    : SizedBox(
-                        child: Text(
-                          '<',
-                          style: _glyphStyle.copyWith(
-                              color: colorScheme.onSurface),
-                          textAlign: TextAlign.center,
-                        ),
+                    : Center(
+                        child: QvIcon(QvIcons.chevronLeft,
+                            size: 20, color: colorScheme.onSurface),
                       ),
               ),
             ),
@@ -77,13 +70,9 @@ class QvAppBar extends StatelessWidget {
               height: 40,
               child: trailingButton == null
                   ? SizedBox.shrink()
-                  : SizedBox(
-                      child: Text(
-                        trailingButton!.button,
-                        style:
-                            _glyphStyle.copyWith(color: colorScheme.onSurface),
-                        textAlign: TextAlign.center,
-                      ),
+                  : Center(
+                      child: QvIcon(trailingButton!.icon,
+                          size: 20, color: colorScheme.onSurface),
                     ),
             ),
           ),

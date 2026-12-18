@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../style/qv_icon.dart';
 import '../style/qv_pixel_box_painter.dart';
-import '../style/qv_pixel_check_mark.dart';
 import '../style/qv_pixel_style.dart';
 import '../theme/theme_cubit.dart';
 
@@ -34,8 +34,10 @@ class QvCheckBox extends StatelessWidget {
           kind: isChecked ? QvPixelBoxKind.raised : QvPixelBoxKind.inset,
           compact: true,
         ),
-        foregroundPainter: isChecked
-            ? QvPixelCheckMarkPainter(color: theme.surfaceMain)
+        child: isChecked
+            ? Center(
+                child: QvIcon(QvIcons.tick,
+                    size: width * 5 / 6, color: theme.surfaceMain))
             : null,
       ),
     );
