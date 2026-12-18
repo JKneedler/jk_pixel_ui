@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'qv_button.dart';
 import 'qv_draggable_sheet.dart';
 import 'qv_text_styles.dart';
-import '../style/qv_pixel_glyph.dart';
+import '../style/qv_icon.dart';
 
 /// The square close button in a sheet's header: a raised
 /// button in the page colour (it sits on the sheet's raised surface) with
@@ -21,9 +21,9 @@ class QvSheetCloseButton extends StatelessWidget {
       buttonColor: ButtonColor.surface,
       onTap: () => Navigator.of(context).pop(),
       child: Center(
-        child: QvPixelGlyph(
-          type: QvPixelGlyphType.close,
-          size: 14,
+        child: QvIcon(
+          QvIcons.close,
+          size: 16,
           color: colorScheme.onSurface,
         ),
       ),
