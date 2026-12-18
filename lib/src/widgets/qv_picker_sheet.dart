@@ -41,6 +41,34 @@ class QvSheetCloseButton extends StatelessWidget {
   }
 }
 
+/// The top row of a content-sized sheet: an optional [leading] image, the
+/// title, and the close button. Every sheet closes with this button; only
+/// confirmations (Cancel / Confirm) and forms have their own.
+class QvSheetHeader extends StatelessWidget {
+  const QvSheetHeader({super.key, required this.title, this.leading});
+
+  final String title;
+  final Widget? leading;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          if (leading != null) ...[leading!, const SizedBox(width: 10)],
+          Expanded(
+            child: Text(title,
+                style: QvType.title
+                    .copyWith(color: Theme.of(context).colorScheme.onSurface)),
+          ),
+          const QvSheetCloseButton(),
+        ],
+      ),
+    );
+  }
+}
+
 /// A modal-sheet shell for quick in-context actions — a title, a close
 /// button, no icon. [body] is expected to manage its own bounded layout
 /// (Expanded children, its own scrollables) — see
