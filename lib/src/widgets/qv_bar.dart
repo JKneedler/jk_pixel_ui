@@ -5,6 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../theme/theme_cubit.dart';
 import '../constants.dart';
 import '../jk_asset.dart';
+import '../style/qv_pixel_box_painter.dart';
+import '../style/qv_pixel_style.dart';
+import '../style/qv_pixel_style_scope.dart';
 import 'qv_inset_background.dart';
 
 // Which resource's baked-color bar asset to use — an open, const-
@@ -19,13 +22,41 @@ import 'qv_inset_background.dart';
 // resource with a new prefix isn't one jk_pixel_ui bundles.
 class QvBarResource {
   final String assetPrefix;
-  const QvBarResource({required this.assetPrefix});
+  // The fill's colors for code-drawn styles (QvPixelStyleScope); a
+  // resource without them falls back to the theme's primary there.
+  final QvPixelColors? colors;
+  const QvBarResource({required this.assetPrefix, this.colors});
 
-  static const health = QvBarResource(assetPrefix: 'health');
-  static const mana = QvBarResource(assetPrefix: 'mana');
-  static const exp = QvBarResource(assetPrefix: 'exp');
-  static const fire = QvBarResource(assetPrefix: 'fire');
-  static const ice = QvBarResource(assetPrefix: 'ice');
+  static const health = QvBarResource(
+      assetPrefix: 'health',
+      colors: QvPixelColors(
+          main: Color(0xffff4646),
+          light: Color(0xffffaeae),
+          dark: Color(0xffff0404)));
+  static const mana = QvBarResource(
+      assetPrefix: 'mana',
+      colors: QvPixelColors(
+          main: Color(0xff4679ff),
+          light: Color(0xffaec4ff),
+          dark: Color(0xff0449ff)));
+  static const exp = QvBarResource(
+      assetPrefix: 'exp',
+      colors: QvPixelColors(
+          main: Color(0xffffd966),
+          light: Color(0xfffff3ce),
+          dark: Color(0xffffc924)));
+  static const fire = QvBarResource(
+      assetPrefix: 'fire',
+      colors: QvPixelColors(
+          main: Color(0xffff6b3d),
+          light: Color(0xffffbaa5),
+          dark: Color(0xfffa3b00)));
+  static const ice = QvBarResource(
+      assetPrefix: 'ice',
+      colors: QvPixelColors(
+          main: Color(0xff3da9ff),
+          light: Color(0xffa5d7ff),
+          dark: Color(0xff008bfa)));
 }
 
 // Fraction-fill resource bar: a bordered 9-slice bar image (QvBarResource +
@@ -61,9 +92,52 @@ class QvBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeId = context.watch<ThemeCubit>().state.theme.id;
+    final theme = context.watch<ThemeCubit>().state.theme;
+    final themeId = theme.id;
     final fraction =
         maxValue > 0 ? (currentValue / maxValue).clamp(0.0, 1.0) : 0.0;
+    final pixelStyle = QvPixelStyleScope.of(context);
+    if (pixelStyle != null) {
+      // Narrow enough and the fill's two rounded ends would meet; keep a
+      // nonzero fill at least as wide as both ends.
+      final corner = QvPixelBoxPainter.cornerInsets(pixelStyle.radius);
+      final minFillWidth =
+          ((corner.isEmpty ? 0 : corner.first) * 2 + 2) * pixelStyle.px;
+      return SizedBox(
+        height: height,
+        width: width,
+        child: CustomPaint(
+          painter: QvPixelBoxPainter(
+            style: pixelStyle,
+            colors: insetBackgroundType.colorsFor(theme),
+            kind: QvPixelBoxKind.inset,
+          ),
+          child: Stack(
+            children: [
+              LayoutBuilder(builder: (context, constraints) {
+                final rawWidth = constraints.maxWidth * fraction;
+                final fillWidth = fraction <= 0
+                    ? 0.0
+                    : math.min(constraints.maxWidth,
+                        math.max(rawWidth, minFillWidth));
+                return SizedBox(
+                  width: fillWidth,
+                  height: double.infinity,
+                  child: CustomPaint(
+                    painter: QvPixelBoxPainter(
+                      style: pixelStyle,
+                      colors: resource.colors ?? theme.primaryColors,
+                      compact: true,
+                    ),
+                  ),
+                );
+              }),
+              Center(child: child),
+            ],
+          ),
+        ),
+      );
+    }
     final barAssetPath =
         'images/ui/bars/${resource.assetPrefix}-bar-${size.assetSuffix}.png';
     final backgroundAssetPath =
