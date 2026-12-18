@@ -6,6 +6,7 @@ library jk_pixel_ui;
 export 'src/constants.dart';
 export 'src/jk_asset.dart';
 export 'src/style/qv_pixel_box_painter.dart';
+export 'src/style/qv_pixel_check_mark.dart';
 export 'src/style/qv_pixel_style.dart';
 export 'src/style/qv_pixel_style_scope.dart';
 export 'src/theme/theme_cubit.dart';

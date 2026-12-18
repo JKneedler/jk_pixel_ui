@@ -98,6 +98,11 @@ class QvPixelStyle {
   /// Ring thickness of card frames (QvCardBorder).
   final int frame;
 
+  /// Whether the rest of a screen should soften to match: filled
+  /// checkboxes here, and in the consuming app things like pill chips for
+  /// metadata and a rounder font.
+  final bool bubbleLayout;
+
   const QvPixelStyle({
     required this.id,
     required this.displayName,
@@ -108,18 +113,35 @@ class QvPixelStyle {
     this.lip = 0,
     this.shadow = 0,
     this.frame = 2,
+    this.bubbleLayout = false,
   });
+
+  /// The same look with a different corner radius — for small elements
+  /// (chips, checkboxes) that want tighter or fully pill-shaped corners.
+  QvPixelStyle withRadius(int radius) => QvPixelStyle(
+        id: id,
+        displayName: displayName,
+        px: px,
+        radius: radius,
+        outline: outline,
+        highlight: highlight,
+        lip: lip,
+        shadow: shadow,
+        frame: frame,
+        bubbleLayout: bubbleLayout,
+      );
 }
 
 const List<QvPixelStyle> QV_PIXEL_STYLES = [
   QvPixelStyle(
     id: 'soft-bubble',
     displayName: 'Soft Bubble',
-    radius: 8,
+    radius: 6,
     outline: QvPixelOutline.tint,
     highlight: QvPixelHighlight.topLine,
     lip: 2,
     shadow: 1,
+    bubbleLayout: true,
   ),
   QvPixelStyle(
     id: 'flat-chip',

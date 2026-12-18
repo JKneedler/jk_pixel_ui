@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import '../jk_asset.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../style/qv_pixel_box_painter.dart';
+import '../style/qv_pixel_check_mark.dart';
+import '../style/qv_pixel_style.dart';
 import '../style/qv_pixel_style_scope.dart';
+import '../theme/theme_cubit.dart';
 
 class QvCheckBox extends StatelessWidget {
   final double width;
@@ -20,7 +25,30 @@ class QvCheckBox extends StatelessWidget {
         ? colorScheme.onSurface.withValues(alpha: 0.5)
         : colorScheme.onSurface;
 
-    if (QvPixelStyleScope.of(context) != null) {
+    final pixelStyle = QvPixelStyleScope.of(context);
+    if (pixelStyle != null && pixelStyle.bubbleLayout) {
+      // Filled rather than outlined: an empty well when unchecked, a
+      // primary-colored bubble with a tick when checked.
+      final theme = context.watch<ThemeCubit>().state.theme;
+      return SizedBox(
+        width: width,
+        height: height,
+        child: CustomPaint(
+          painter: QvPixelBoxPainter(
+            style: pixelStyle.withRadius(4),
+            colors: isChecked
+                ? theme.primaryColors.darkened(0.25)
+                : theme.surfaceColors,
+            kind: isChecked ? QvPixelBoxKind.raised : QvPixelBoxKind.inset,
+            compact: true,
+          ),
+          foregroundPainter: isChecked
+              ? QvPixelCheckMarkPainter(color: theme.surfaceMain)
+              : null,
+        ),
+      );
+    }
+    if (pixelStyle != null) {
       return SizedBox(
         width: width,
         height: height,
@@ -54,17 +82,6 @@ class _PixelCheckBoxPainter extends CustomPainter {
   const _PixelCheckBoxPainter({required this.color, required this.isChecked});
 
   static const _grid = 12;
-  // Top-left cell of each 1-wide, 3-tall piece of the tick.
-  static const _tick = [
-    [2, 5],
-    [3, 6],
-    [4, 7],
-    [5, 6],
-    [6, 5],
-    [7, 4],
-    [8, 3],
-    [9, 2],
-  ];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -87,9 +104,7 @@ class _PixelCheckBoxPainter extends CustomPainter {
     cells(10, 10, 1, 1);
 
     if (isChecked) {
-      for (final cell in _tick) {
-        cells(cell[0], cell[1], 1, 3);
-      }
+      QvPixelCheckMarkPainter(color: color).paint(canvas, size);
     }
   }
 
