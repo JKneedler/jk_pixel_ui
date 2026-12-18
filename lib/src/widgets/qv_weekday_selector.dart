@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'qv_button.dart';
 import 'qv_text_styles.dart';
-import '../style/qv_pixel_style_scope.dart';
 
 /// A row of 7 independently-toggleable weekday buttons, for picking any
 /// combination of days a weekly habit repeats on. Fully controlled — no
@@ -27,7 +26,6 @@ class QvWeekdaySelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
-    final bubble = QvPixelStyleScope.of(context)?.bubbleLayout ?? false;
 
     return Row(
       children: [
@@ -38,7 +36,7 @@ class QvWeekdaySelector extends StatelessWidget {
               final weekday = _displayOrder[i];
               final isSelected = selectedWeekdays.contains(weekday);
               return QvButton(
-                height: bubble ? 44 : 40,
+                height: 44,
                 buttonColor: isSelected
                     ? ButtonColor.primary
                     : ButtonColor.surfaceContainer,
@@ -46,8 +44,8 @@ class QvWeekdaySelector extends StatelessWidget {
                 child: Center(
                   child: Text(
                     _labels[i],
-                    style: (bubble ? QvType.body : QvTextStyles.body).copyWith(
-                      fontWeight: bubble ? null : FontWeight.bold,
+                    style: QvType.body.copyWith(
+                      fontWeight: null,
                       color: isSelected
                           ? colorScheme.onPrimary
                           : colorScheme.onSurface.withValues(alpha: 0.6),

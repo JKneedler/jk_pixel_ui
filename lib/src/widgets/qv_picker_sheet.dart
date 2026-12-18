@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'qv_button.dart';
 import 'qv_draggable_sheet.dart';
 import 'qv_text_styles.dart';
 import '../style/qv_pixel_glyph.dart';
-import '../style/qv_pixel_style_scope.dart';
 
-/// The square close button in a sheet's header. Soft Bubble: a raised
+/// The square close button in a sheet's header: a raised
 /// button in the page colour (it sits on the sheet's raised surface) with
 /// the pixel X glyph.
 class QvSheetCloseButton extends StatelessWidget {
@@ -17,26 +15,18 @@ class QvSheetCloseButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final bubble = QvPixelStyleScope.of(context)?.bubbleLayout ?? false;
     return QvButton(
       width: size,
       height: size,
-      buttonColor: bubble ? ButtonColor.surface : ButtonColor.surfaceContainer,
+      buttonColor: ButtonColor.surface,
       onTap: () => Navigator.of(context).pop(),
-      child: bubble
-          ? Center(
-              child: QvPixelGlyph(
-                type: QvPixelGlyphType.close,
-                size: 14,
-                color: colorScheme.onSurface,
-              ),
-            )
-          : Icon(
-              Symbols.close,
-              weight: 700,
-              size: 18,
-              color: colorScheme.onSurface,
-            ),
+      child: Center(
+        child: QvPixelGlyph(
+          type: QvPixelGlyphType.close,
+          size: 14,
+          color: colorScheme.onSurface,
+        ),
+      ),
     );
   }
 }
@@ -113,7 +103,6 @@ class _PickerHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
-    final bubble = QvPixelStyleScope.of(context)?.bubbleLayout ?? false;
     return Padding(
       padding: const EdgeInsets.only(bottom: _bottomSpacing),
       child: SizedBox(
@@ -123,8 +112,7 @@ class _PickerHeader extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: (bubble ? QvType.title : QvTextStyles.emphasis)
-                    .copyWith(color: colorScheme.onSurface),
+                style: QvType.title.copyWith(color: colorScheme.onSurface),
               ),
             ),
             const SizedBox(width: 12),

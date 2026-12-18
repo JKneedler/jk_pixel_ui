@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'qv_button.dart';
 import 'qv_inset_background.dart';
 import 'qv_text_styles.dart';
-import '../style/qv_pixel_style_scope.dart';
 
 class QvSegmentedControlItem<T> {
   const QvSegmentedControlItem({
@@ -56,7 +55,6 @@ class QvSegmentedControl<T> extends StatelessWidget {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     final selectedIndex =
         items.indexWhere((item) => item.value == selectedValue);
-    final bubble = QvPixelStyleScope.of(context)?.bubbleLayout ?? false;
 
     return QvInsetBackground(
       type: insetType,
@@ -114,51 +112,37 @@ class QvSegmentedControl<T> extends StatelessWidget {
                                       item.icon,
                                       size: 24,
                                       color: segmentColor,
-                                      // Bubble styles draw icons solid.
-                                      fill: (QvPixelStyleScope.of(context)
-                                                  ?.bubbleLayout ??
-                                              false)
-                                          ? 1
-                                          : null,
+                                      // Icons are drawn solid.
+                                      fill: 1,
                                     ),
                                     const SizedBox(height: 4),
                                   ],
-                                  if (bubble)
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        // A small swatch of the item's own
-                                        // colour (a difficulty or priority
-                                        // level) when there is no icon.
-                                        if (item.color != null &&
-                                            item.icon == null) ...[
-                                          Container(
-                                              width: 6,
-                                              height: 6,
-                                              color: item.color),
-                                          const SizedBox(width: 5),
-                                        ],
-                                        Flexible(
-                                          child: Text(
-                                            item.label,
-                                            maxLines: 1,
-                                            softWrap: false,
-                                            overflow: TextOverflow.fade,
-                                            style: QvType.small
-                                                .copyWith(color: segmentColor),
-                                          ),
-                                        ),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      // A small swatch of the item's own
+                                      // colour (a difficulty or priority
+                                      // level) when there is no icon.
+                                      if (item.color != null &&
+                                          item.icon == null) ...[
+                                        Container(
+                                            width: 6,
+                                            height: 6,
+                                            color: item.color),
+                                        const SizedBox(width: 5),
                                       ],
-                                    )
-                                  else
-                                    Text(
-                                      item.label,
-                                      textAlign: TextAlign.center,
-                                      maxLines: 2,
-                                      style: QvTextStyles.caption.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          color: segmentColor),
-                                    ),
+                                      Flexible(
+                                        child: Text(
+                                          item.label,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          overflow: TextOverflow.fade,
+                                          style: QvType.small
+                                              .copyWith(color: segmentColor),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ],
                               ),
                             ),

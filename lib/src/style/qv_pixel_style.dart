@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import '../constants.dart';
 
-/// The three tones a code-drawn pixel element is painted from — the same
-/// Main / Light Accent / Dark Accent triple every 9-slice PNG family is
-/// built on, just passed as colors instead of baked into an image.
+/// The three tones a pixel element is painted from: Main, Light Accent (the
+/// top highlight) and Dark Accent (the lip and outline).
 class QvPixelColors {
   final Color main;
   final Color light;
@@ -15,7 +14,7 @@ class QvPixelColors {
     required this.dark,
   });
 
-  /// Same idea as QvButton's `darkened` 50%-black overlay on a texture.
+  /// Every tone mixed toward black, for disabled elements.
   QvPixelColors darkened([double amount = 0.5]) => QvPixelColors(
         main: Color.lerp(main, Colors.black, amount)!,
         light: Color.lerp(light, Colors.black, amount)!,
@@ -88,39 +87,14 @@ extension AppThemePixelColors on AppTheme {
       dark: surfaceContainerDark);
 }
 
-enum QvPixelOutline {
-  /// No outline ring at all.
-  none,
-
-  /// A darker shade of the element's own color.
-  tint,
-
-  /// The classic fixed black ring.
-  black,
-}
-
-enum QvPixelHighlight {
-  none,
-
-  /// One light row along the top edge.
-  topLine,
-
-  /// Light top + left edges, dark bottom + right edges.
-  bevel,
-}
-
-/// A code-drawn look for the pixel UI kit: a parameter set for
-/// QvPixelBoxPainter. All lengths are in art pixels except [px], the size
-/// of one art pixel in logical pixels.
+/// The kit's look, as a parameter set for QvPixelBoxPainter. All lengths
+/// are in art pixels except [px], the size of one art pixel in logical
+/// pixels.
 class QvPixelStyle {
-  final String id;
-  final String displayName;
   final double px;
 
   /// Corner radius in art pixels; corners are stepped, not smooth.
   final int radius;
-  final QvPixelOutline outline;
-  final QvPixelHighlight highlight;
 
   /// Height of the dark band along the bottom of raised elements.
   final int lip;
@@ -131,72 +105,41 @@ class QvPixelStyle {
   /// Ring thickness of card frames (QvCardBorder).
   final int frame;
 
-  /// Whether the rest of a screen should soften to match: filled
-  /// checkboxes here, and in the consuming app things like pill chips for
-  /// metadata and a rounder font.
-  final bool bubbleLayout;
-
   const QvPixelStyle({
-    required this.id,
-    required this.displayName,
     this.px = 2,
-    this.radius = 5,
-    this.outline = QvPixelOutline.tint,
-    this.highlight = QvPixelHighlight.topLine,
-    this.lip = 0,
-    this.shadow = 0,
+    this.radius = 6,
+    this.lip = 2,
+    this.shadow = 1,
     this.frame = 2,
-    this.bubbleLayout = false,
   });
+
+  /// The style every widget in the kit is drawn in.
+  static const standard = QvPixelStyle();
 
   /// The same look with a different corner radius — for small elements
   /// (chips, checkboxes) that want tighter or fully pill-shaped corners.
   QvPixelStyle withRadius(int radius) => QvPixelStyle(
-        id: id,
-        displayName: displayName,
         px: px,
         radius: radius,
-        outline: outline,
-        highlight: highlight,
         lip: lip,
         shadow: shadow,
         frame: frame,
-        bubbleLayout: bubbleLayout,
       );
 
   /// The same look with no lip or drop shadow — for large backing panels
   /// (a bottom sheet) that shouldn't read as a pressable button.
-  QvPixelStyle get flattened => QvPixelStyle(
-        id: id,
-        displayName: displayName,
-        px: px,
-        radius: radius,
-        outline: outline,
-        highlight: highlight,
-        lip: 0,
-        shadow: 0,
-        frame: frame,
-        bubbleLayout: bubbleLayout,
-      );
-}
+  QvPixelStyle get flattened =>
+      QvPixelStyle(px: px, radius: radius, lip: 0, shadow: 0, frame: frame);
 
-const List<QvPixelStyle> QV_PIXEL_STYLES = [
-  QvPixelStyle(
-    id: 'soft-bubble',
-    displayName: 'Soft Bubble',
-    radius: 6,
-    outline: QvPixelOutline.tint,
-    highlight: QvPixelHighlight.topLine,
-    lip: 2,
-    shadow: 1,
-    bubbleLayout: true,
-  ),
-];
+  @override
+  bool operator ==(Object other) =>
+      other is QvPixelStyle &&
+      other.px == px &&
+      other.radius == radius &&
+      other.lip == lip &&
+      other.shadow == shadow &&
+      other.frame == frame;
 
-/// Null (including for an unknown id) means the classic PNG look.
-QvPixelStyle? qvPixelStyleById(String? id) {
-  for (final style in QV_PIXEL_STYLES) {
-    if (style.id == id) return style;
-  }
-  return null;
+  @override
+  int get hashCode => Object.hash(px, radius, lip, shadow, frame);
 }

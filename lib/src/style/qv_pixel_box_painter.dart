@@ -97,8 +97,7 @@ class QvPixelBoxPainter extends CustomPainter {
       final r = right - insets[j] * px;
       if (r <= l) continue;
       path.addRect(Rect.fromLTRB(l, top + j * px, r, top + (j + 1) * px));
-      path.addRect(
-          Rect.fromLTRB(l, bottom - (j + 1) * px, r, bottom - j * px));
+      path.addRect(Rect.fromLTRB(l, bottom - (j + 1) * px, r, bottom - j * px));
     }
     final midTop = top + rows * px;
     final midBottom = bottom - rows * px;
@@ -118,9 +117,8 @@ class QvPixelBoxPainter extends CustomPainter {
     ..color = color
     ..isAntiAlias = false;
 
-  Color get _outlineColor => style.outline == QvPixelOutline.black
-      ? Colors.black
-      : Color.lerp(colors.dark, Colors.black, 0.55)!;
+  /// A darker shade of the element's own colour.
+  Color get _outlineColor => Color.lerp(colors.dark, Colors.black, 0.55)!;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -162,13 +160,8 @@ class QvPixelBoxPainter extends CustomPainter {
     canvas.save();
     canvas.translate(0, drop * px);
 
-    final hasOutline = style.outline != QvPixelOutline.none;
-    if (hasOutline) {
-      canvas.drawPath(_shape(bodySize, outer, 0), _fill(_outlineColor));
-    }
-    final body = hasOutline
-        ? _shape(bodySize, _erode(outer), 1)
-        : _shape(bodySize, outer, 0);
+    canvas.drawPath(_shape(bodySize, outer, 0), _fill(_outlineColor));
+    final body = _shape(bodySize, _erode(outer), 1);
     canvas.drawPath(
       body,
       _fill(pressed ? Color.lerp(colors.main, colors.dark, 0.3)! : colors.main),
@@ -177,51 +170,15 @@ class QvPixelBoxPainter extends CustomPainter {
     if (lip > 0) {
       canvas.drawPath(_edge(body, Offset(0, -lip * px)), _fill(colors.dark));
     }
-    if (pressed) {
-      if (style.highlight != QvPixelHighlight.none) {
-        canvas.drawPath(_edge(body, Offset(0, px)), _fill(colors.dark));
-      }
-    } else {
-      switch (style.highlight) {
-        case QvPixelHighlight.none:
-          break;
-        case QvPixelHighlight.topLine:
-          canvas.drawPath(_edge(body, Offset(0, px)), _fill(colors.light));
-          break;
-        case QvPixelHighlight.bevel:
-          canvas.drawPath(_edge(body, Offset(0, -px)), _fill(colors.dark));
-          canvas.drawPath(_edge(body, Offset(-px, 0)), _fill(colors.dark));
-          canvas.drawPath(_edge(body, Offset(0, px)), _fill(colors.light));
-          canvas.drawPath(_edge(body, Offset(px, 0)), _fill(colors.light));
-          break;
-      }
-    }
+    canvas.drawPath(_edge(body, Offset(0, px)),
+        _fill(pressed ? colors.dark : colors.light));
     canvas.restore();
   }
 
   void _paintInset(Canvas canvas, Size size) {
-    final px = style.px;
-    final outer = _cornersFor(size);
-    final hasOutline = style.outline == QvPixelOutline.black;
-    if (hasOutline) {
-      canvas.drawPath(_shape(size, outer, 0), _fill(_outlineColor));
-    }
-    final body =
-        hasOutline ? _shape(size, _erode(outer), 1) : _shape(size, outer, 0);
+    final body = _shape(size, _cornersFor(size), 0);
     canvas.drawPath(body, _fill(colors.main));
-    switch (style.highlight) {
-      case QvPixelHighlight.none:
-        break;
-      case QvPixelHighlight.topLine:
-        canvas.drawPath(_edge(body, Offset(0, px)), _fill(colors.dark));
-        break;
-      case QvPixelHighlight.bevel:
-        canvas.drawPath(_edge(body, Offset(0, -px)), _fill(colors.light));
-        canvas.drawPath(_edge(body, Offset(-px, 0)), _fill(colors.light));
-        canvas.drawPath(_edge(body, Offset(0, px)), _fill(colors.dark));
-        canvas.drawPath(_edge(body, Offset(px, 0)), _fill(colors.dark));
-        break;
-    }
+    canvas.drawPath(_edge(body, Offset(0, style.px)), _fill(colors.dark));
   }
 
   void _paintFrame(Canvas canvas, Size size) {
@@ -230,7 +187,6 @@ class QvPixelBoxPainter extends CustomPainter {
     final bodySize = Size(size.width, size.height - shadow * px);
     if (bodySize.height < px) return;
     final outer = _cornersFor(bodySize);
-    final hasOutline = style.outline != QvPixelOutline.none;
 
     if (shadow > 0) {
       canvas.drawPath(
@@ -239,42 +195,38 @@ class QvPixelBoxPainter extends CustomPainter {
       );
     }
 
-    final ringDepth = hasOutline ? 1 : 0;
-    final ringOuter = _shape(bodySize, _erodeBy(outer, ringDepth), ringDepth);
-    final holeDepth = ringDepth + style.frame;
+    // From the outside in: outline, ring, outline, content.
+    final ringOuter = _shape(bodySize, _erodeBy(outer, 1), 1);
+    final holeDepth = 1 + style.frame;
     final hole = _shape(bodySize, _erodeBy(outer, holeDepth), holeDepth);
-    final contentDepth = holeDepth + (hasOutline ? 1 : 0);
+    final contentDepth = holeDepth + 1;
     final content =
         _shape(bodySize, _erodeBy(outer, contentDepth), contentDepth);
 
     if (frameFill.a > 0) {
-      canvas.drawPath(hasOutline ? hole : content, _fill(frameFill));
+      canvas.drawPath(hole, _fill(frameFill));
     }
-    if (hasOutline) {
-      canvas.drawPath(
-        Path.combine(
-            PathOperation.difference, _shape(bodySize, outer, 0), ringOuter),
-        _fill(_outlineColor),
-      );
-      canvas.drawPath(
-        Path.combine(PathOperation.difference, hole, content),
-        _fill(_outlineColor),
-      );
-    }
+    canvas.drawPath(
+      Path.combine(
+          PathOperation.difference, _shape(bodySize, outer, 0), ringOuter),
+      _fill(_outlineColor),
+    );
+    canvas.drawPath(
+      Path.combine(PathOperation.difference, hole, content),
+      _fill(_outlineColor),
+    );
     final ring = Path.combine(PathOperation.difference, ringOuter, hole);
     canvas.drawPath(ring, _fill(colors.main));
-    if (style.highlight != QvPixelHighlight.none) {
-      canvas.drawPath(
-        Path.combine(PathOperation.intersect, ring,
-            _edge(ringOuter, Offset(0, -px))),
-        _fill(colors.dark),
-      );
-      canvas.drawPath(
-        Path.combine(
-            PathOperation.intersect, ring, _edge(ringOuter, Offset(0, px))),
-        _fill(colors.light),
-      );
-    }
+    canvas.drawPath(
+      Path.combine(
+          PathOperation.intersect, ring, _edge(ringOuter, Offset(0, -px))),
+      _fill(colors.dark),
+    );
+    canvas.drawPath(
+      Path.combine(
+          PathOperation.intersect, ring, _edge(ringOuter, Offset(0, px))),
+      _fill(colors.light),
+    );
   }
 
   @override

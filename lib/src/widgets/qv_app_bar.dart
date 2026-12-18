@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'qv_inset_background.dart';
 import 'qv_text_styles.dart';
-import '../style/qv_pixel_style_scope.dart';
 
 class QvAppBarButton {
   final String button;
@@ -9,6 +8,10 @@ class QvAppBarButton {
 
   QvAppBarButton({required this.button, required this.onTap});
 }
+
+// The back chevron and trailing button are single characters standing in
+// for icons, so they are sized as icons rather than from the text scale.
+const _glyphStyle = TextStyle(fontSize: 26);
 
 class QvAppBar extends StatelessWidget {
   const QvAppBar({
@@ -52,8 +55,8 @@ class QvAppBar extends StatelessWidget {
                     : SizedBox(
                         child: Text(
                           '<',
-                          style: QvTextStyles.overlay
-                              .copyWith(color: colorScheme.onSurface),
+                          style: _glyphStyle.copyWith(
+                              color: colorScheme.onSurface),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -63,10 +66,7 @@ class QvAppBar extends StatelessWidget {
             child: Center(
               child: Text(
                 title,
-                style: ((QvPixelStyleScope.of(context)?.bubbleLayout ?? false)
-                        ? QvType.title
-                        : QvTextStyles.banner)
-                    .copyWith(color: colorScheme.onSurface),
+                style: QvType.title.copyWith(color: colorScheme.onSurface),
               ),
             ),
           ),
@@ -80,8 +80,8 @@ class QvAppBar extends StatelessWidget {
                   : SizedBox(
                       child: Text(
                         trailingButton!.button,
-                        style: QvTextStyles.overlay
-                            .copyWith(color: colorScheme.onSurface),
+                        style:
+                            _glyphStyle.copyWith(color: colorScheme.onSurface),
                         textAlign: TextAlign.center,
                       ),
                     ),

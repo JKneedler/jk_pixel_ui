@@ -10,15 +10,12 @@ class _MemoryPersistence implements ThemePersistence {
   Future<void> saveThemeId(String themeId) async {}
 }
 
-Widget _host({required QvPixelStyle? style, required Widget child}) {
+Widget _host({required Widget child}) {
   return BlocProvider(
     create: (_) => ThemeCubit(persistence: _MemoryPersistence()),
     child: MaterialApp(
       home: Scaffold(
-        body: QvPixelStyleScope(
-          style: style,
-          child: Center(child: child),
-        ),
+        body: Center(child: child),
       ),
     ),
   );
@@ -56,7 +53,8 @@ List<Widget> _widgetsAt(Size size) {
       currentValue: 160,
       maxValue: 160,
       height: size.height,
-      resource: const QvBarResource(assetPrefix: 'custom'),
+      radius: 3,
+      resource: const QvBarResource(colors: QvPixelColors.silver),
       child: const SizedBox.shrink(),
     )),
     QvCheckBox(width: size.width, height: size.height, isChecked: true),
@@ -72,12 +70,6 @@ void main() {
     expect(QvPixelBoxPainter.cornerInsets(6), [4, 2, 1, 1]);
   });
 
-  test('style lookup falls back to classic (null)', () {
-    expect(qvPixelStyleById(null), isNull);
-    expect(qvPixelStyleById('no-such-style'), isNull);
-    expect(qvPixelStyleById('soft-bubble')?.displayName, 'Soft Bubble');
-  });
-
   const sizes = [
     Size(1, 1),
     Size(4, 4),
@@ -87,42 +79,36 @@ void main() {
     Size(300, 61),
   ];
 
-  for (final style in QV_PIXEL_STYLES) {
-    testWidgets('${style.displayName} paints at awkward sizes', (tester) async {
-      for (final size in sizes) {
-        for (final widget in _widgetsAt(size)) {
-          await tester.pumpWidget(_host(style: style, child: widget));
-          expect(tester.takeException(), isNull,
-              reason: '${widget.runtimeType} at $size');
-        }
+  testWidgets('every painted widget holds up at awkward sizes', (tester) async {
+    for (final size in sizes) {
+      for (final widget in _widgetsAt(size)) {
+        await tester.pumpWidget(_host(child: widget));
+        expect(tester.takeException(), isNull,
+            reason: '${widget.runtimeType} at $size');
       }
-    });
-  }
+    }
+  });
 
   testWidgets('a pressed button paints', (tester) async {
-    for (final style in QV_PIXEL_STYLES) {
-      await tester.pumpWidget(_host(
-        style: style,
-        child: QvButton(
-          width: 120,
-          height: 48,
-          onTap: () {},
-          child: const SizedBox.shrink(),
-        ),
-      ));
-      final gesture =
-          await tester.startGesture(tester.getCenter(find.byType(QvButton)));
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-      await gesture.up();
-      await tester.pump();
-    }
+    await tester.pumpWidget(_host(
+      child: QvButton(
+        width: 120,
+        height: 48,
+        onTap: () {},
+        child: const SizedBox.shrink(),
+      ),
+    ));
+    final gesture =
+        await tester.startGesture(tester.getCenter(find.byType(QvButton)));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    await gesture.up();
+    await tester.pump();
   });
 
   testWidgets('sheet backgrounds and glyphs paint', (tester) async {
     for (final type in QvBackgroundType.values) {
       await tester.pumpWidget(_host(
-        style: QV_PIXEL_STYLES.first,
         child: QvBackground(
           type: type,
           width: 200,
@@ -134,7 +120,6 @@ void main() {
     }
     for (final type in QvPixelGlyphType.values) {
       await tester.pumpWidget(_host(
-        style: QV_PIXEL_STYLES.first,
         child:
             QvPixelGlyph(type: type, size: 18, color: const Color(0xFFFFFFFF)),
       ));
@@ -142,30 +127,10 @@ void main() {
     }
   });
 
-  testWidgets('no style in scope keeps the classic texture', (tester) async {
-    Finder painted() => find.descendant(
-        of: find.byType(QvButton), matching: find.byType(QvPixelBox));
-
-    await tester.pumpWidget(_host(
-      style: null,
-      child: QvButton(
-          width: 120, height: 48, onTap: () {}, child: const SizedBox.shrink()),
-    ));
-    expect(painted(), findsNothing);
-
-    await tester.pumpWidget(_host(
-      style: QV_PIXEL_STYLES.first,
-      child: QvButton(
-          width: 120, height: 48, onTap: () {}, child: const SizedBox.shrink()),
-    ));
-    expect(painted(), findsOneWidget);
-  });
-
   testWidgets('week-only calendar shows the selected week and steps by it',
       (tester) async {
     final steps = <int>[];
     await tester.pumpWidget(_host(
-      style: QV_PIXEL_STYLES.first,
       child: SizedBox(
         width: 360,
         child: QvMonthCalendar(
@@ -189,12 +154,10 @@ void main() {
     expect(steps, [-1]);
   });
 
-  testWidgets('bubble confirmation is a sheet with both actions',
-      (tester) async {
+  testWidgets('a confirmation is a sheet with both actions', (tester) async {
     var confirmed = false;
     late BuildContext scoped;
     await tester.pumpWidget(_host(
-      style: QV_PIXEL_STYLES.first,
       child: Builder(builder: (context) {
         scoped = context;
         return const SizedBox.shrink();
