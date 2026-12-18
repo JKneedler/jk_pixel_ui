@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'qv_button.dart';
 import 'qv_text_styles.dart';
+import '../style/qv_pixel_style_scope.dart';
 
 // Shows a transient "<prefix> N <label>" pill about a third of the way down
 // the screen — e.g. an app might call this as showAmountToast(context,
@@ -18,18 +19,28 @@ void showAmountToast(
   String prefix = '+',
   ButtonColor buttonColor = ButtonColor.primary,
   Color? textColor,
+  // Extra distance (logical px) above the default resting spot
+  // (screenHeight/5 from the bottom) — lets a caller showing more than one
+  // toast at a time (e.g. a rarer event alongside a routine one) pin the
+  // more important toast higher so it stays visible instead of the two
+  // landing on top of each other.
+  double bottomOffset = 0,
 }) {
   final overlay = Overlay.of(context);
+  // The overlay sits above whatever theme, font and pixel style the caller
+  // is drawn in; carry those across so the toast matches it.
+  final themes = InheritedTheme.capture(from: context, to: overlay.context);
   late OverlayEntry entry;
   entry = OverlayEntry(
-    builder: (context) => _AmountToast(
+    builder: (context) => themes.wrap(_AmountToast(
       amount: amount,
       label: label,
       prefix: prefix,
       buttonColor: buttonColor,
       textColor: textColor,
+      bottomOffset: bottomOffset,
       onDone: () => entry.remove(),
-    ),
+    )),
   );
   overlay.insert(entry);
 }
@@ -40,6 +51,7 @@ class _AmountToast extends StatefulWidget {
   final String prefix;
   final ButtonColor buttonColor;
   final Color? textColor;
+  final double bottomOffset;
   final VoidCallback onDone;
 
   const _AmountToast({
@@ -48,6 +60,7 @@ class _AmountToast extends StatefulWidget {
     required this.prefix,
     required this.buttonColor,
     required this.textColor,
+    required this.bottomOffset,
     required this.onDone,
   });
 
@@ -102,24 +115,56 @@ class _AmountToastState extends State<_AmountToast>
     final resolvedTextColor = widget.textColor ?? colorScheme.onPrimary;
 
     return Positioned(
-      bottom: screenHeight / 5,
+      bottom: screenHeight / 5 + widget.bottomOffset,
       left: 0,
       right: 0,
       child: IgnorePointer(
-        child: Center(
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) => Transform.translate(
-              offset: Offset(0, _translateY.value),
-              child: Opacity(opacity: _opacity.value, child: child),
-            ),
-            child: QvButton(
-              buttonColor: widget.buttonColor,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              child: Text(
-                '${widget.prefix} ${widget.amount} ${widget.label}',
-                style: QvTextStyles.sectionTitle
-                    .copyWith(color: resolvedTextColor),
+        // showAmountToast inserts this straight into the Overlay (see
+        // showAmountToast above), not through a Scaffold/MaterialPageRoute
+        // the way a normal screen renders — those happen to carry their own
+        // Material ancestor, but a raw Overlay entry doesn't get one for
+        // free. Without it, every Text below falls back to Flutter's
+        // debug-only placeholder TextStyle (bold red, yellow-underlined) —
+        // easy to mistake for a text-overflow indicator (similar yellow),
+        // but it's really "no Material found", not an overflow.
+        child: Material(
+          type: MaterialType.transparency,
+          child: Center(
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) => Transform.translate(
+                offset: Offset(0, _translateY.value),
+                child: Opacity(opacity: _opacity.value, child: child),
+              ),
+              child: QvButton(
+                buttonColor: widget.buttonColor,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                child: Text(
+                  '${widget.prefix} ${widget.amount} ${widget.label}',
+                  style: ((QvPixelStyleScope.of(context)?.bubbleLayout ?? false)
+                          ? QvType.body
+                          : QvTextStyles.sectionTitle).copyWith(
+                    color: resolvedTextColor,
+                    // Without an explicit line-height multiplier, Text
+                    // falls back to the font's own natural ascent+descent —
+                    // which varies by platform/OS version, so padding tuned
+                    // against one rendering can end up a few px short on
+                    // another, clipping the bottom. A fixed multiplier
+                    // makes the text block's height deterministic instead.
+                    height: 1.3,
+                  ),
+                  // The button sizes its Container tightly to this Text's
+                  // own height with no headroom to spare — the platform's
+                  // text scale setting (Dynamic Type/accessibility) can
+                  // otherwise inflate the rendered glyph height past what
+                  // that padding budgeted for, clipping a sliver off the
+                  // bottom. A transient toast reads fine at a fixed size,
+                  // so it opts out of scaling rather than needing the
+                  // container to guess at headroom for every possible
+                  // scale factor.
+                  textScaler: TextScaler.noScaling,
+                ),
               ),
             ),
           ),

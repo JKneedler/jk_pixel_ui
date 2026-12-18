@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../style/qv_pixel_style_scope.dart';
 
 class QvTextField extends StatelessWidget {
   final Key? inputKey;
@@ -31,22 +32,24 @@ class QvTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final bubble = QvPixelStyleScope.of(context)?.bubbleLayout ?? false;
 
     return TextField(
       key: inputKey,
       controller: controller,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle:
-            TextStyle(color: colorScheme.onSurface.withValues(alpha: 0.5)),
+        hintStyle: TextStyle(
+            color: colorScheme.onSurface.withValues(alpha: bubble ? 0.4 : 0.5)),
         border: InputBorder.none,
         contentPadding: EdgeInsets.zero,
         isDense: true,
       ),
       style: TextStyle(
-        fontSize: textSize,
+        fontSize: textSize ?? (bubble ? 18 : null),
+        height: bubble ? 1.2 : null,
         color: colorScheme.onSurface,
-        fontWeight: FontWeight.w500,
+        fontWeight: bubble ? null : FontWeight.w500,
       ),
       textInputAction: textInputAction,
       onChanged: onChanged,

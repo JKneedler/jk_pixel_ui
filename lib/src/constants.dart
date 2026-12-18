@@ -36,6 +36,12 @@ class AppTheme {
   final Color surfaceContainerLight;
   final Color surfaceContainerDark;
 
+  /// Readable text for code-drawn (bubble) styles — its own colour, not a
+  /// tint of Primary, so text stays legible on light and dark themes
+  /// alike and the accent is left for things that should stand out.
+  /// Null falls back to the classic rule (Primary's Light Accent).
+  final Color? textMain;
+
   const AppTheme({
     required this.id,
     required this.displayName,
@@ -51,7 +57,22 @@ class AppTheme {
     required this.surfaceContainerMain,
     required this.surfaceContainerLight,
     required this.surfaceContainerDark,
+    this.textMain,
   });
+
+  Color get text => textMain ?? primaryLight;
+
+  /// Whether the page background is a light colour.
+  bool get isLight => surfaceMain.computeLuminance() > 0.5;
+
+  /// [colorScheme] for code-drawn (bubble) styles: text reads from [text]
+  /// instead of borrowing Primary's tones. Muted text is the same colour
+  /// at reduced alpha.
+  ColorScheme get bubbleColorScheme => colorScheme.copyWith(
+        brightness: isLight ? Brightness.light : Brightness.dark,
+        onSurface: text,
+        onSecondary: text,
+      );
 
   // onPrimary/onSecondary/onSurface each deliberately track another role's
   // tone for contrast rather than being independent inputs: onPrimary uses
@@ -96,6 +117,7 @@ const Map<String, AppTheme> APP_THEMES = {
     surfaceContainerMain: Color(0xff3c3c44),
     surfaceContainerLight: Color(0xff717180),
     surfaceContainerDark: Color(0xff1f1f23),
+    textMain: Color(0xfff3efe4),
   ),
   'sunrise-peach': AppTheme(
     id: 'sunrise-peach',
@@ -112,6 +134,7 @@ const Map<String, AppTheme> APP_THEMES = {
     surfaceContainerMain: Color(0xfffefefe),
     surfaceContainerLight: Color(0xffffffff),
     surfaceContainerDark: Color(0xffdddddd),
+    textMain: Color(0xff4a3b45),
   ),
   'violet-dusk': AppTheme(
     id: 'violet-dusk',
@@ -128,6 +151,7 @@ const Map<String, AppTheme> APP_THEMES = {
     surfaceContainerMain: Color(0xff3f3456),
     surfaceContainerLight: Color(0xff735f9c),
     surfaceContainerDark: Color(0xff231d2f),
+    textMain: Color(0xffece4fb),
   ),
 };
 

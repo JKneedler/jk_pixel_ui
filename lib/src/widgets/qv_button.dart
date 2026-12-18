@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../theme/theme_cubit.dart';
 import '../constants.dart';
 import '../jk_asset.dart';
+import '../style/qv_pixel_box_painter.dart';
+import '../style/qv_pixel_style.dart';
+import '../style/qv_pixel_style_scope.dart';
 
 enum ButtonColor {
   primary,
@@ -30,6 +33,39 @@ enum ButtonColor {
   // button-<color>-<suffix>.png sibling, mirroring QvInsetBackground's own
   // `size` param. Not every ButtonColor has small/mini variants generated
   // yet — currently just surfaceContainer.
+  // The same family's three tones as colors, for code-drawn styles
+  // (QvPixelStyleScope) that paint the button instead of using a texture.
+  QvPixelColors colorsFor(AppTheme theme) {
+    switch (this) {
+      case ButtonColor.primary:
+        return theme.primaryColors;
+      case ButtonColor.secondary:
+        return theme.secondaryColors;
+      case ButtonColor.surface:
+        return theme.surfaceColors;
+      case ButtonColor.surfaceContainer:
+        return theme.surfaceContainerColors;
+      case ButtonColor.silver:
+        return QvPixelColors.silver;
+      case ButtonColor.common:
+        return QvPixelColors.rarityCommon;
+      case ButtonColor.uncommon:
+        return QvPixelColors.rarityUncommon;
+      case ButtonColor.rare:
+        return QvPixelColors.rarityRare;
+      case ButtonColor.legendary:
+        return QvPixelColors.rarityLegendary;
+      case ButtonColor.epic:
+        return QvPixelColors.rarityEpic;
+      case ButtonColor.fireRed:
+        return QvPixelColors.fireRed;
+      case ButtonColor.iceBlue:
+        return QvPixelColors.iceBlue;
+      case ButtonColor.arcanePurple:
+        return QvPixelColors.arcanePurple;
+    }
+  }
+
   String assetPath(String themeId, {QvBarSize? barSize}) {
     final suffix = barSize == null ? '' : '-${barSize.assetSuffix}';
     switch (this) {
@@ -138,7 +174,32 @@ class _QvButtonState extends State<QvButton> {
 
   @override
   Widget build(BuildContext context) {
-    final themeId = context.watch<ThemeCubit>().state.theme.id;
+    final theme = context.watch<ThemeCubit>().state.theme;
+    final themeId = theme.id;
+    final pixelStyle = QvPixelStyleScope.of(context);
+    if (pixelStyle != null) {
+      final colors = widget.buttonColor.colorsFor(theme);
+      // Keeps content centered on the button's face rather than on the
+      // face plus its lip and shadow.
+      final depth = (pixelStyle.lip + pixelStyle.shadow) * pixelStyle.px;
+      return GestureDetector(
+        onTap: widget.onTap ?? () {},
+        onTapDown: widget.onTap == null ? null : (_) => _setPressed(true),
+        onTapUp: widget.onTap == null ? null : (_) => _setPressed(false),
+        onTapCancel: widget.onTap == null ? null : () => _setPressed(false),
+        child: SizedBox(
+          width: widget.width,
+          height: widget.height,
+          child: QvPixelBox(
+            style: pixelStyle,
+            colors: widget.darkened ? colors.darkened() : colors,
+            pressed: _isPressed,
+            padding: widget.padding.add(EdgeInsets.only(bottom: depth)),
+            child: widget.child,
+          ),
+        ),
+      );
+    }
     final size = widget.size;
     final pressedAssetPath =
         widget.buttonColor.pressedAssetPath(themeId, barSize: size);

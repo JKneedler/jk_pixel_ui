@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../theme/theme_cubit.dart';
 import '../constants.dart';
 import '../jk_asset.dart';
+import '../style/qv_pixel_box_painter.dart';
+import '../style/qv_pixel_style.dart';
+import '../style/qv_pixel_style_scope.dart';
 
 class QvMetalCornerBorder extends StatelessWidget {
   final Widget child;
@@ -23,7 +26,50 @@ class QvMetalCornerBorder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
-    final themeId = context.watch<ThemeCubit>().state.theme.id;
+    final theme = context.watch<ThemeCubit>().state.theme;
+    final themeId = theme.id;
+    final pixelStyle = QvPixelStyleScope.of(context);
+    if (pixelStyle != null) {
+      // Code-drawn: a primary-coloured ring around the panel stands in
+      // for the metal-cornered texture. It occupies the same outer box
+      // and keeps the same inner margins, so content lays out as before.
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final inset = EdgeInsets.symmetric(
+            horizontal: constraints.hasBoundedWidth
+                ? constraints.maxWidth * (1 - widthFactor) / 2
+                : 0,
+            vertical: constraints.hasBoundedHeight
+                ? constraints.maxHeight * (1 - heightFactor) / 2
+                : 0,
+          );
+          // Bubble: dialogs are plain raised cards, the same as sheets;
+          // ringed frames are kept for rarity.
+          if (pixelStyle.bubbleLayout) {
+            return Padding(
+              padding: inset,
+              child: QvPixelBox(
+                style: pixelStyle,
+                colors: theme.surfaceContainerColors,
+                padding: padding +
+                    EdgeInsets.only(
+                        bottom: (pixelStyle.lip + pixelStyle.shadow) *
+                            pixelStyle.px),
+                child: child,
+              ),
+            );
+          }
+          return QvPixelBox(
+            style: pixelStyle,
+            colors: theme.primaryColors,
+            kind: QvPixelBoxKind.frame,
+            frameFill: color ?? colorScheme.surface,
+            padding: inset + padding,
+            child: child,
+          );
+        },
+      );
+    }
 
     return ConstrainedBox(
       constraints: BoxConstraints(

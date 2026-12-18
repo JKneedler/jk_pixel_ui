@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'qv_button.dart';
 import 'qv_inset_background.dart';
 import 'qv_text_styles.dart';
+import '../style/qv_pixel_style_scope.dart';
 
 class QvSegmentedControlItem<T> {
   const QvSegmentedControlItem({
@@ -28,7 +29,12 @@ class QvSegmentedControl<T> extends StatelessWidget {
     required this.onChanged,
     this.itemSize = 76,
     this.highlightWidthFraction,
+    this.insetType = QvInsetBackgroundType.secondary,
   });
+
+  /// Which recessed-panel colour to draw with — override when the default
+  /// would disappear against whatever this sits on.
+  final QvInsetBackgroundType insetType;
 
   final List<QvSegmentedControlItem<T>> items;
   final T selectedValue;
@@ -50,9 +56,10 @@ class QvSegmentedControl<T> extends StatelessWidget {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     final selectedIndex =
         items.indexWhere((item) => item.value == selectedValue);
+    final bubble = QvPixelStyleScope.of(context)?.bubbleLayout ?? false;
 
     return QvInsetBackground(
-      type: QvInsetBackgroundType.secondary,
+      type: insetType,
       width: double.infinity,
       child: SizedBox(
         height: itemSize,
@@ -94,7 +101,9 @@ class QvSegmentedControl<T> extends StatelessWidget {
                         behavior: HitTestBehavior.translucent,
                         child: Center(
                           child: SizedBox(
-                            width: itemSize,
+                            // As wide as the highlight, so a label only
+                            // wraps when it wouldn't fit inside it.
+                            width: boxWidth,
                             height: itemSize,
                             child: Center(
                               child: Column(
@@ -105,17 +114,51 @@ class QvSegmentedControl<T> extends StatelessWidget {
                                       item.icon,
                                       size: 24,
                                       color: segmentColor,
+                                      // Bubble styles draw icons solid.
+                                      fill: (QvPixelStyleScope.of(context)
+                                                  ?.bubbleLayout ??
+                                              false)
+                                          ? 1
+                                          : null,
                                     ),
                                     const SizedBox(height: 4),
                                   ],
-                                  Text(
-                                    item.label,
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    style: QvTextStyles.caption.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: segmentColor),
-                                  ),
+                                  if (bubble)
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        // A small swatch of the item's own
+                                        // colour (a difficulty or priority
+                                        // level) when there is no icon.
+                                        if (item.color != null &&
+                                            item.icon == null) ...[
+                                          Container(
+                                              width: 6,
+                                              height: 6,
+                                              color: item.color),
+                                          const SizedBox(width: 5),
+                                        ],
+                                        Flexible(
+                                          child: Text(
+                                            item.label,
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            overflow: TextOverflow.fade,
+                                            style: QvType.small
+                                                .copyWith(color: segmentColor),
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  else
+                                    Text(
+                                      item.label,
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                      style: QvTextStyles.caption.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: segmentColor),
+                                    ),
                                 ],
                               ),
                             ),

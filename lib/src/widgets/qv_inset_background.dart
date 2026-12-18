@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../theme/theme_cubit.dart';
 import '../constants.dart';
 import '../jk_asset.dart';
+import '../style/qv_pixel_box_painter.dart';
+import '../style/qv_pixel_style.dart';
+import '../style/qv_pixel_style_scope.dart';
 
 enum QvInsetBackgroundType {
   surface,
@@ -14,6 +17,17 @@ enum QvInsetBackgroundType {
   // passes a QvBarSize to instead reach for the smaller-bordered
   // background-<type>-<suffix>.png sibling QvBar's bars already use (see
   // QvBarSize's own doc comment in constants.dart).
+  QvPixelColors colorsFor(AppTheme theme) {
+    switch (this) {
+      case QvInsetBackgroundType.surface:
+        return theme.wellColors;
+      case QvInsetBackgroundType.secondary:
+        return theme.secondaryColors;
+      case QvInsetBackgroundType.surfaceContainer:
+        return theme.surfaceContainerColors;
+    }
+  }
+
   String assetPath(String themeId, {QvBarSize? barSize}) {
     final suffix = barSize == null ? '' : '-${barSize.assetSuffix}';
     switch (this) {
@@ -54,7 +68,26 @@ class QvInsetBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeId = context.watch<ThemeCubit>().state.theme.id;
+    final theme = context.watch<ThemeCubit>().state.theme;
+    final themeId = theme.id;
+    final pixelStyle = QvPixelStyleScope.of(context);
+    if (pixelStyle != null) {
+      final content = Padding(padding: padding, child: child);
+      return SizedBox(
+        width: width,
+        height: height,
+        child: enabled
+            ? CustomPaint(
+                painter: QvPixelBoxPainter(
+                  style: pixelStyle,
+                  colors: type.colorsFor(theme),
+                  kind: QvPixelBoxKind.inset,
+                ),
+                child: content,
+              )
+            : content,
+      );
+    }
     final slice = size?.slice ?? STANDARD_BORDER_SLICE;
     final minSize = size?.minSize ?? STANDARD_BORDER_MIN_SIZE;
     return ConstrainedBox(

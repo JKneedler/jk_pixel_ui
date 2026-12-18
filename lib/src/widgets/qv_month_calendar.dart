@@ -3,6 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'qv_button.dart';
 import 'qv_inset_background.dart';
 import 'qv_text_styles.dart';
+import '../style/qv_pixel_style_scope.dart';
 
 const _months = [
   'Jan',
@@ -34,7 +35,27 @@ class QvMonthCalendar extends StatelessWidget {
     this.markedDates = const {},
     this.firstDate,
     this.lastDate,
+    this.insetType = QvInsetBackgroundType.secondary,
+    this.weekOnly = false,
+    this.onHeaderTap,
+    this.cellAspectRatio = 1,
   });
+
+  /// Shows just the week containing [selectedDate] (or today) instead of
+  /// the whole month. The arrows still call [onMonthChanged]; the caller
+  /// decides what a step means (typically a week) in this mode.
+  final bool weekOnly;
+
+  /// When set, the month label is tappable (used to switch between the
+  /// one-week strip and the full month) and shows a chevron.
+  final VoidCallback? onHeaderTap;
+
+  /// Width / height of each day cell; above 1 makes the grid shorter.
+  final double cellAspectRatio;
+
+  /// Which recessed-panel colour to draw with — override when the default
+  /// would disappear against whatever this sits on.
+  final QvInsetBackgroundType insetType;
 
   final DateTime displayedMonth;
   final ValueChanged<int> onMonthChanged;
@@ -67,12 +88,34 @@ class QvMonthCalendar extends StatelessWidget {
   Widget build(BuildContext context) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     final today = DateTime.now();
+    final bubble = QvPixelStyleScope.of(context)?.bubbleLayout ?? false;
 
     final firstOfMonth = DateTime(displayedMonth.year, displayedMonth.month, 1);
     final daysInMonth =
         DateTime(displayedMonth.year, displayedMonth.month + 1, 0).day;
     final leadingBlanks = firstOfMonth.weekday % 7;
     final totalCells = ((leadingBlanks + daysInMonth) / 7).ceil() * 7;
+    final anchor = selectedDate ?? today;
+    final weekStart = DateTime(anchor.year, anchor.month, anchor.day)
+        .subtract(Duration(days: anchor.weekday % 7));
+    final List<DateTime?> cells = weekOnly
+        ? [
+            for (var i = 0; i < 7; i++)
+              DateTime(weekStart.year, weekStart.month, weekStart.day + i)
+          ]
+        : [
+            for (var i = 0; i < totalCells; i++)
+              (i - leadingBlanks + 1 < 1 || i - leadingBlanks + 1 > daysInMonth)
+                  ? null
+                  : DateTime(displayedMonth.year, displayedMonth.month,
+                      i - leadingBlanks + 1)
+          ];
+    final arrowSize = bubble ? 44.0 : 36.0;
+    // Bubble: on a raised card (recessed pieces in the page colour) the
+    // arrows take the page colour too, so they don't vanish into the card.
+    final arrowColor = bubble && insetType == QvInsetBackgroundType.surface
+        ? ButtonColor.surface
+        : ButtonColor.surfaceContainer;
 
     return Column(
       children: [
@@ -82,30 +125,67 @@ class QvMonthCalendar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               QvButton(
-                width: 36,
-                height: 36,
-                buttonColor: ButtonColor.surfaceContainer,
+                width: arrowSize,
+                height: arrowSize,
+                buttonColor: arrowColor,
                 onTap: () => onMonthChanged(-1),
-                child: Icon(Symbols.chevron_left,
-                    color: colorScheme.onSurface, size: 20),
+                child: Icon(
+                    bubble
+                        ? Symbols.chevron_left_rounded
+                        : Symbols.chevron_left,
+                    color: colorScheme.onSurface,
+                    size: 20),
               ),
-              QvInsetBackground(
-                type: QvInsetBackgroundType.secondary,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: Text(
-                  _formatMonthYear(displayedMonth),
-                  style: QvTextStyles.sectionHeader
-                      .copyWith(color: colorScheme.onSurface),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onHeaderTap,
+                child: ConstrainedBox(
+                  constraints:
+                      BoxConstraints(minHeight: bubble ? arrowSize : 0),
+                  child: Center(
+                    widthFactor: 1,
+                    child: QvInsetBackground(
+                      type: insetType,
+                      padding: EdgeInsets.fromLTRB(
+                          16, 4, onHeaderTap != null ? 8 : 16, 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _formatMonthYear(
+                                weekOnly ? anchor : displayedMonth),
+                            style: (bubble
+                                    ? QvType.body
+                                    : QvTextStyles.sectionHeader)
+                                .copyWith(color: colorScheme.onSurface),
+                          ),
+                          if (onHeaderTap != null)
+                            Icon(
+                              weekOnly
+                                  ? Symbols.keyboard_arrow_down_rounded
+                                  : Symbols.keyboard_arrow_up_rounded,
+                              color:
+                                  colorScheme.onSurface.withValues(alpha: 0.6),
+                              size: 20,
+                              weight: 700,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
               QvButton(
-                width: 36,
-                height: 36,
-                buttonColor: ButtonColor.surfaceContainer,
+                width: arrowSize,
+                height: arrowSize,
+                buttonColor: arrowColor,
                 onTap: () => onMonthChanged(1),
-                child: Icon(Symbols.chevron_right,
-                    color: colorScheme.onSurface, size: 20),
+                child: Icon(
+                    bubble
+                        ? Symbols.chevron_right_rounded
+                        : Symbols.chevron_right,
+                    color: colorScheme.onSurface,
+                    size: 20),
               ),
             ],
           ),
@@ -116,7 +196,8 @@ class QvMonthCalendar extends StatelessWidget {
                     child: Center(
                       child: Text(
                         label,
-                        style: QvTextStyles.micro.copyWith(
+                        style: (bubble ? QvType.small : QvTextStyles.micro)
+                            .copyWith(
                           color: colorScheme.onSurface.withValues(alpha: 0.5),
                           fontWeight: FontWeight.w600,
                         ),
@@ -129,17 +210,15 @@ class QvMonthCalendar extends StatelessWidget {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 7,
+            childAspectRatio: cellAspectRatio,
           ),
-          itemCount: totalCells,
+          itemCount: cells.length,
           itemBuilder: (context, index) {
-            final dayNum = index - leadingBlanks + 1;
-            if (dayNum < 1 || dayNum > daysInMonth) {
-              return const SizedBox.shrink();
-            }
-            final date =
-                DateTime(displayedMonth.year, displayedMonth.month, dayNum);
+            final date = cells[index];
+            if (date == null) return const SizedBox.shrink();
+            final dayNum = date.day;
             final isSelected = selectedDate != null &&
                 date.year == selectedDate!.year &&
                 date.month == selectedDate!.month &&
@@ -156,7 +235,7 @@ class QvMonthCalendar extends StatelessWidget {
               children: [
                 Text(
                   '$dayNum',
-                  style: QvTextStyles.body.copyWith(
+                  style: (bubble ? QvType.small : QvTextStyles.body).copyWith(
                     color: isDisabled
                         ? colorScheme.onSurface.withValues(alpha: 0.25)
                         : isSelected
@@ -189,11 +268,20 @@ class QvMonthCalendar extends StatelessWidget {
                 child: isSelected
                     ? QvButton(
                         padding: EdgeInsets.zero,
-                        child: Center(child: dayContent),
+                        // Bubble: nudged down so the number stays on the
+                        // same line as its neighbours despite the lip.
+                        child: Center(
+                          child: bubble
+                              ? Transform.translate(
+                                  offset: const Offset(0, 2),
+                                  child: dayContent,
+                                )
+                              : dayContent,
+                        ),
                       )
                     : isToday
                         ? QvInsetBackground(
-                            type: QvInsetBackgroundType.secondary,
+                            type: insetType,
                             padding: EdgeInsets.zero,
                             child: Center(child: dayContent),
                           )

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'qv_inset_background.dart';
 import 'qv_text_styles.dart';
+import '../style/qv_pixel_style_scope.dart';
 
 /// A single-column number wheel scroller, styled to match TimePickerView's
 /// wheel columns (same QvInsetBackground highlight band, same
@@ -18,7 +19,12 @@ class QvNumberWheelPicker extends StatelessWidget {
     this.itemExtent = 40,
     this.wheelHeight = 200,
     this.labelBuilder,
+    this.insetType = QvInsetBackgroundType.secondary,
   });
+
+  /// Which recessed-panel colour to draw with — override when the default
+  /// would disappear against whatever this sits on.
+  final QvInsetBackgroundType insetType;
 
   final int min;
   final int max;
@@ -41,7 +47,7 @@ class QvNumberWheelPicker extends StatelessWidget {
         children: [
           Center(
             child: QvInsetBackground(
-              type: QvInsetBackgroundType.secondary,
+              type: insetType,
               width: columnWidth,
               height: itemExtent,
               padding: EdgeInsets.zero,
@@ -67,9 +73,12 @@ class QvNumberWheelPicker extends StatelessWidget {
                     return Center(
                       child: Text(
                         labelBuilder != null ? labelBuilder!(value) : '$value',
-                        style: (isSelected
-                                ? QvTextStyles.emphasis
-                                : QvTextStyles.subtitle)
+                        style: ((QvPixelStyleScope.of(context)?.bubbleLayout ??
+                                    false)
+                                ? (isSelected ? QvType.title : QvType.body)
+                                : isSelected
+                                    ? QvTextStyles.emphasis
+                                    : QvTextStyles.subtitle)
                             .copyWith(
                           color: isSelected
                               ? colorScheme.primary
