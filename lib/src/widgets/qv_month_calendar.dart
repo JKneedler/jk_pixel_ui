@@ -3,6 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'qv_button.dart';
 import 'qv_inset_background.dart';
 import 'qv_text_styles.dart';
+import '../style/qv_pixel_style_scope.dart';
 
 const _months = [
   'Jan',
@@ -34,7 +35,12 @@ class QvMonthCalendar extends StatelessWidget {
     this.markedDates = const {},
     this.firstDate,
     this.lastDate,
+    this.insetType = QvInsetBackgroundType.secondary,
   });
+
+  /// Which recessed-panel colour to draw with — override when the default
+  /// would disappear against whatever this sits on.
+  final QvInsetBackgroundType insetType;
 
   final DateTime displayedMonth;
   final ValueChanged<int> onMonthChanged;
@@ -67,6 +73,7 @@ class QvMonthCalendar extends StatelessWidget {
   Widget build(BuildContext context) {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     final today = DateTime.now();
+    final bubble = QvPixelStyleScope.of(context)?.bubbleLayout ?? false;
 
     final firstOfMonth = DateTime(displayedMonth.year, displayedMonth.month, 1);
     final daysInMonth =
@@ -86,11 +93,15 @@ class QvMonthCalendar extends StatelessWidget {
                 height: 36,
                 buttonColor: ButtonColor.surfaceContainer,
                 onTap: () => onMonthChanged(-1),
-                child: Icon(Symbols.chevron_left,
-                    color: colorScheme.onSurface, size: 20),
+                child: Icon(
+                    bubble
+                        ? Symbols.chevron_left_rounded
+                        : Symbols.chevron_left,
+                    color: colorScheme.onSurface,
+                    size: 20),
               ),
               QvInsetBackground(
-                type: QvInsetBackgroundType.secondary,
+                type: insetType,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 child: Text(
@@ -104,8 +115,12 @@ class QvMonthCalendar extends StatelessWidget {
                 height: 36,
                 buttonColor: ButtonColor.surfaceContainer,
                 onTap: () => onMonthChanged(1),
-                child: Icon(Symbols.chevron_right,
-                    color: colorScheme.onSurface, size: 20),
+                child: Icon(
+                    bubble
+                        ? Symbols.chevron_right_rounded
+                        : Symbols.chevron_right,
+                    color: colorScheme.onSurface,
+                    size: 20),
               ),
             ],
           ),
@@ -193,7 +208,7 @@ class QvMonthCalendar extends StatelessWidget {
                       )
                     : isToday
                         ? QvInsetBackground(
-                            type: QvInsetBackgroundType.secondary,
+                            type: insetType,
                             padding: EdgeInsets.zero,
                             child: Center(child: dayContent),
                           )

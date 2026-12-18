@@ -119,6 +119,29 @@ void main() {
     }
   });
 
+  testWidgets('sheet backgrounds and glyphs paint', (tester) async {
+    for (final type in QvBackgroundType.values) {
+      await tester.pumpWidget(_host(
+        style: QV_PIXEL_STYLES.first,
+        child: QvBackground(
+          type: type,
+          width: 200,
+          height: 9,
+          child: const SizedBox.shrink(),
+        ),
+      ));
+      expect(tester.takeException(), isNull, reason: '$type');
+    }
+    for (final type in QvPixelGlyphType.values) {
+      await tester.pumpWidget(_host(
+        style: QV_PIXEL_STYLES.first,
+        child: QvPixelGlyph(
+            type: type, size: 18, color: const Color(0xFFFFFFFF)),
+      ));
+      expect(tester.takeException(), isNull, reason: '$type');
+    }
+  });
+
   testWidgets('no style in scope keeps the classic texture', (tester) async {
     Finder painted() => find.descendant(
         of: find.byType(QvButton), matching: find.byType(QvPixelBox));

@@ -23,32 +23,50 @@ class QvPixelColors {
       );
 
   static const silver = QvPixelColors(
-      main: Color(0xffcbcbcb), light: Color(0xffffffff), dark: Color(0xffaaaaaa));
+      main: Color(0xffcbcbcb),
+      light: Color(0xffffffff),
+      dark: Color(0xffaaaaaa));
   static const fireRed = QvPixelColors(
-      main: Color(0xffc22f27), light: Color(0xffe2756f), dark: Color(0xff8b221c));
+      main: Color(0xffc22f27),
+      light: Color(0xffe2756f),
+      dark: Color(0xff8b221c));
   static const iceBlue = QvPixelColors(
-      main: Color(0xff367ae0), light: Color(0xff90b6ee), dark: Color(0xff1c5ab8));
+      main: Color(0xff367ae0),
+      light: Color(0xff90b6ee),
+      dark: Color(0xff1c5ab8));
   static const arcanePurple = QvPixelColors(
-      main: Color(0xff6a2baa), light: Color(0xff9e65d8), dark: Color(0xff491e75));
+      main: Color(0xff6a2baa),
+      light: Color(0xff9e65d8),
+      dark: Color(0xff491e75));
   static const rarityCommon = QvPixelColors(
-      main: Color(0xffb57b39), light: Color(0xffffd59a), dark: Color(0xff603a15));
+      main: Color(0xffb57b39),
+      light: Color(0xffffd59a),
+      dark: Color(0xff603a15));
   static const rarityUncommon = QvPixelColors(
-      main: Color(0xffafb8c1), light: Color(0xfff2f6fa), dark: Color(0xff5c6a78));
+      main: Color(0xffafb8c1),
+      light: Color(0xfff2f6fa),
+      dark: Color(0xff5c6a78));
   static const rarityRare = QvPixelColors(
-      main: Color(0xffe8b634), light: Color(0xffffeca3), dark: Color(0xff8b5c0f));
+      main: Color(0xffe8b634),
+      light: Color(0xffffeca3),
+      dark: Color(0xff8b5c0f));
   static const rarityEpic = QvPixelColors(
-      main: Color(0xff3fa3f0), light: Color(0xffa3e3ff), dark: Color(0xff114e89));
+      main: Color(0xff3fa3f0),
+      light: Color(0xffa3e3ff),
+      dark: Color(0xff114e89));
   static const rarityLegendary = QvPixelColors(
-      main: Color(0xffa550e8), light: Color(0xffe7b8ff), dark: Color(0xff4c188c));
+      main: Color(0xffa550e8),
+      light: Color(0xffe7b8ff),
+      dark: Color(0xff4c188c));
 }
 
 extension AppThemePixelColors on AppTheme {
-  QvPixelColors get primaryColors => QvPixelColors(
-      main: primaryMain, light: primaryLight, dark: primaryDark);
+  QvPixelColors get primaryColors =>
+      QvPixelColors(main: primaryMain, light: primaryLight, dark: primaryDark);
   QvPixelColors get secondaryColors => QvPixelColors(
       main: secondaryMain, light: secondaryLight, dark: secondaryDark);
-  QvPixelColors get surfaceColors => QvPixelColors(
-      main: surfaceMain, light: surfaceLight, dark: surfaceDark);
+  QvPixelColors get surfaceColors =>
+      QvPixelColors(main: surfaceMain, light: surfaceLight, dark: surfaceDark);
   QvPixelColors get surfaceContainerColors => QvPixelColors(
       main: surfaceContainerMain,
       light: surfaceContainerLight,
@@ -127,6 +145,21 @@ class QvPixelStyle {
         highlight: highlight,
         lip: lip,
         shadow: shadow,
+        frame: frame,
+        bubbleLayout: bubbleLayout,
+      );
+
+  /// The same look with no lip or drop shadow — for large backing panels
+  /// (a bottom sheet) that shouldn't read as a pressable button.
+  QvPixelStyle get flattened => QvPixelStyle(
+        id: id,
+        displayName: displayName,
+        px: px,
+        radius: radius,
+        outline: outline,
+        highlight: highlight,
+        lip: 0,
+        shadow: 0,
         frame: frame,
         bubbleLayout: bubbleLayout,
       );

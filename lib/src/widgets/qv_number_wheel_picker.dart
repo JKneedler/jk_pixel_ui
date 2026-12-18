@@ -18,7 +18,13 @@ class QvNumberWheelPicker extends StatelessWidget {
     this.itemExtent = 40,
     this.wheelHeight = 200,
     this.labelBuilder,
+    this.insetType = QvInsetBackgroundType.secondary,
   });
+
+  /// Which recessed-panel colour to draw with — override when the default
+  /// would disappear against whatever this sits on.
+  final QvInsetBackgroundType insetType;
+
 
   final int min;
   final int max;
@@ -41,7 +47,7 @@ class QvNumberWheelPicker extends StatelessWidget {
         children: [
           Center(
             child: QvInsetBackground(
-              type: QvInsetBackgroundType.secondary,
+              type: insetType,
               width: columnWidth,
               height: itemExtent,
               padding: EdgeInsets.zero,
