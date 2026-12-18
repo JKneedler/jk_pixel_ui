@@ -67,6 +67,21 @@ extension AppThemePixelColors on AppTheme {
       main: secondaryMain, light: secondaryLight, dark: secondaryDark);
   QvPixelColors get surfaceColors =>
       QvPixelColors(main: surfaceMain, light: surfaceLight, dark: surfaceDark);
+
+  /// Recessed fields and wells sitting on a container-coloured card. The
+  /// page colour — except on light themes, where page and card are nearly
+  /// the same tone, so it is pulled toward Surface's Dark Accent to stay
+  /// visible without an outline.
+  QvPixelColors get wellColors {
+    if (!isLight) return surfaceColors;
+    final main = Color.lerp(surfaceMain, surfaceDark, 0.3)!;
+    return QvPixelColors(
+      main: main,
+      light: surfaceLight,
+      dark: Color.lerp(main, surfaceDark, 0.6)!,
+    );
+  }
+
   QvPixelColors get surfaceContainerColors => QvPixelColors(
       main: surfaceContainerMain,
       light: surfaceContainerLight,

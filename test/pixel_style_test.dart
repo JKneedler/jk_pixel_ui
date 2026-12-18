@@ -135,8 +135,8 @@ void main() {
     for (final type in QvPixelGlyphType.values) {
       await tester.pumpWidget(_host(
         style: QV_PIXEL_STYLES.first,
-        child: QvPixelGlyph(
-            type: type, size: 18, color: const Color(0xFFFFFFFF)),
+        child:
+            QvPixelGlyph(type: type, size: 18, color: const Color(0xFFFFFFFF)),
       ));
       expect(tester.takeException(), isNull, reason: '$type');
     }
@@ -159,5 +159,61 @@ void main() {
           width: 120, height: 48, onTap: () {}, child: const SizedBox.shrink()),
     ));
     expect(painted(), findsOneWidget);
+  });
+
+  testWidgets('week-only calendar shows the selected week and steps by it',
+      (tester) async {
+    final steps = <int>[];
+    await tester.pumpWidget(_host(
+      style: QV_PIXEL_STYLES.first,
+      child: SizedBox(
+        width: 360,
+        child: QvMonthCalendar(
+          displayedMonth: DateTime(2026, 12, 1),
+          // A Friday; its week runs Sun 13 to Sat 19.
+          selectedDate: DateTime(2026, 12, 18),
+          weekOnly: true,
+          cellAspectRatio: 1.25,
+          onHeaderTap: () {},
+          onMonthChanged: steps.add,
+          onDateSelected: (_) {},
+        ),
+      ),
+    ));
+    expect(tester.takeException(), isNull);
+    expect(find.text('13'), findsOneWidget);
+    expect(find.text('19'), findsOneWidget);
+    expect(find.text('12'), findsNothing);
+    expect(find.text('20'), findsNothing);
+    await tester.tap(find.byType(QvButton).first);
+    expect(steps, [-1]);
+  });
+
+  testWidgets('bubble confirmation is a sheet with both actions',
+      (tester) async {
+    var confirmed = false;
+    late BuildContext scoped;
+    await tester.pumpWidget(_host(
+      style: QV_PIXEL_STYLES.first,
+      child: Builder(builder: (context) {
+        scoped = context;
+        return const SizedBox.shrink();
+      }),
+    ));
+    QvConfirmationModal.showModal(
+      scoped,
+      title: 'Delete task',
+      description: 'This cannot be undone.',
+      confirmLabel: 'Delete',
+      destructive: true,
+      onConfirm: () async => confirmed = true,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(confirmed, isTrue);
   });
 }

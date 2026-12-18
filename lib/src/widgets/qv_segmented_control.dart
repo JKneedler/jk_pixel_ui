@@ -56,6 +56,7 @@ class QvSegmentedControl<T> extends StatelessWidget {
     ColorScheme colorScheme = Theme.of(context).colorScheme;
     final selectedIndex =
         items.indexWhere((item) => item.value == selectedValue);
+    final bubble = QvPixelStyleScope.of(context)?.bubbleLayout ?? false;
 
     return QvInsetBackground(
       type: insetType,
@@ -122,14 +123,42 @@ class QvSegmentedControl<T> extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 4),
                                   ],
-                                  Text(
-                                    item.label,
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    style: QvTextStyles.caption.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: segmentColor),
-                                  ),
+                                  if (bubble)
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        // A small swatch of the item's own
+                                        // colour (a difficulty or priority
+                                        // level) when there is no icon.
+                                        if (item.color != null &&
+                                            item.icon == null) ...[
+                                          Container(
+                                              width: 6,
+                                              height: 6,
+                                              color: item.color),
+                                          const SizedBox(width: 5),
+                                        ],
+                                        Flexible(
+                                          child: Text(
+                                            item.label,
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            overflow: TextOverflow.fade,
+                                            style: QvType.small
+                                                .copyWith(color: segmentColor),
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  else
+                                    Text(
+                                      item.label,
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                      style: QvTextStyles.caption.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: segmentColor),
+                                    ),
                                 ],
                               ),
                             ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'qv_button.dart';
 import 'qv_text_styles.dart';
+import '../style/qv_pixel_style_scope.dart';
 
 // Shows a transient "<prefix> N <label>" pill about a third of the way down
 // the screen — e.g. an app might call this as showAmountToast(context,
@@ -121,7 +122,9 @@ class _AmountToastState extends State<_AmountToast>
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Text(
                 '${widget.prefix} ${widget.amount} ${widget.label}',
-                style: QvTextStyles.sectionTitle
+                style: ((QvPixelStyleScope.of(context)?.bubbleLayout ?? false)
+                          ? QvType.body
+                          : QvTextStyles.sectionTitle)
                     .copyWith(color: resolvedTextColor),
               ),
             ),

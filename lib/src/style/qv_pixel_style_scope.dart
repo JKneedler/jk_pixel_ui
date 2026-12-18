@@ -18,6 +18,11 @@ class QvPixelStyleScope extends InheritedTheme {
   static QvPixelStyle? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<QvPixelStyleScope>()?.style;
 
+  /// Reads the style without subscribing to it — for one-off decisions
+  /// made in a callback (which way to open a dialog), not during build.
+  static QvPixelStyle? peek(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<QvPixelStyleScope>()?.style;
+
   @override
   Widget wrap(BuildContext context, Widget child) =>
       QvPixelStyleScope(style: style, child: child);

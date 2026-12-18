@@ -43,6 +43,22 @@ class QvMetalCornerBorder extends StatelessWidget {
                 ? constraints.maxHeight * (1 - heightFactor) / 2
                 : 0,
           );
+          // Bubble: dialogs are plain raised cards, the same as sheets;
+          // ringed frames are kept for rarity.
+          if (pixelStyle.bubbleLayout) {
+            return Padding(
+              padding: inset,
+              child: QvPixelBox(
+                style: pixelStyle,
+                colors: theme.surfaceContainerColors,
+                padding: padding +
+                    EdgeInsets.only(
+                        bottom: (pixelStyle.lip + pixelStyle.shadow) *
+                            pixelStyle.px),
+                child: child,
+              ),
+            );
+          }
           return QvPixelBox(
             style: pixelStyle,
             colors: theme.primaryColors,

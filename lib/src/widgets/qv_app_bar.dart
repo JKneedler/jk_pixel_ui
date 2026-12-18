@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'qv_inset_background.dart';
 import 'qv_text_styles.dart';
+import '../style/qv_pixel_style_scope.dart';
 
 class QvAppBarButton {
   final String button;
@@ -62,8 +63,10 @@ class QvAppBar extends StatelessWidget {
             child: Center(
               child: Text(
                 title,
-                style:
-                    QvTextStyles.banner.copyWith(color: colorScheme.onSurface),
+                style: ((QvPixelStyleScope.of(context)?.bubbleLayout ?? false)
+                        ? QvType.title
+                        : QvTextStyles.banner)
+                    .copyWith(color: colorScheme.onSurface),
               ),
             ),
           ),

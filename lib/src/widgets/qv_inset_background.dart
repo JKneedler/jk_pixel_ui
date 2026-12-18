@@ -20,7 +20,7 @@ enum QvInsetBackgroundType {
   QvPixelColors colorsFor(AppTheme theme) {
     switch (this) {
       case QvInsetBackgroundType.surface:
-        return theme.surfaceColors;
+        return theme.wellColors;
       case QvInsetBackgroundType.secondary:
         return theme.secondaryColors;
       case QvInsetBackgroundType.surfaceContainer:
