@@ -65,6 +65,13 @@ class QvPixelBoxPainter extends CustomPainter {
     return out;
   }
 
+  /// The style's corner rows, with the radius reduced for boxes too small
+  /// to hold it — a thin bar gets a neat pill end instead of a point.
+  List<int> _cornersFor(Size size) {
+    final cells = (math.min(size.width, size.height) / style.px / 2).floor();
+    return cornerInsets(math.min(style.radius, cells));
+  }
+
   static List<int> _erodeBy(List<int> t, int times) {
     var out = t;
     for (var i = 0; i < times; i++) {
@@ -143,7 +150,7 @@ class QvPixelBoxPainter extends CustomPainter {
       size.height - (pressed ? drop : shadow) * px,
     );
     if (bodySize.height < px) return;
-    final outer = cornerInsets(style.radius);
+    final outer = _cornersFor(bodySize);
 
     if (!pressed && shadow > 0) {
       canvas.drawPath(
@@ -194,7 +201,7 @@ class QvPixelBoxPainter extends CustomPainter {
 
   void _paintInset(Canvas canvas, Size size) {
     final px = style.px;
-    final outer = cornerInsets(style.radius);
+    final outer = _cornersFor(size);
     final hasOutline = style.outline == QvPixelOutline.black;
     if (hasOutline) {
       canvas.drawPath(_shape(size, outer, 0), _fill(_outlineColor));
@@ -222,7 +229,7 @@ class QvPixelBoxPainter extends CustomPainter {
     final shadow = style.shadow;
     final bodySize = Size(size.width, size.height - shadow * px);
     if (bodySize.height < px) return;
-    final outer = cornerInsets(style.radius);
+    final outer = _cornersFor(bodySize);
     final hasOutline = style.outline != QvPixelOutline.none;
 
     if (shadow > 0) {
