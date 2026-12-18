@@ -14,9 +14,11 @@ class QvIconData {
 
   /// How far to move the drawing right and down, in art pixels: 0.5 centres
   /// a shape whose odd width can't sit in the middle of an even [grid].
-  final double nudge;
+  final double nudgeX;
+  final double nudgeY;
 
-  const QvIconData(this.asset, {this.grid = 12, this.package, this.nudge = 0});
+  const QvIconData(this.asset,
+      {this.grid = 12, this.package, this.nudgeX = 0, this.nudgeY = 0});
 
   ImageProvider get image => AssetImage(asset, package: package);
 }
@@ -27,8 +29,8 @@ abstract class QvIcons {
   static const _package = 'jk_pixel_ui';
 
   static const plus = QvIconData('images/icons/plus.png', package: _package);
-  static const close =
-      QvIconData('images/icons/close.png', package: _package, nudge: 0.5);
+  static const close = QvIconData('images/icons/close.png',
+      package: _package, nudgeX: 0.5, nudgeY: 0.5);
   static const tick = QvIconData('images/icons/tick.png', package: _package);
   static const dots = QvIconData('images/icons/dots.png', package: _package);
   static const chevronLeft =
@@ -83,12 +85,12 @@ class QvIcon extends StatelessWidget {
     final step = math.max(1, (size * ratio / icon.grid + 0.001).floor());
     final drawn = math.min(size, step * icon.grid / ratio);
     // Whole screen pixels, so a nudged icon stays sharp.
-    final shift = (icon.nudge * step).roundToDouble() / ratio;
+    double shift(double nudge) => (nudge * step).roundToDouble() / ratio;
     return SizedBox(
       width: size,
       height: size,
       child: Transform.translate(
-        offset: Offset(shift, shift),
+        offset: Offset(shift(icon.nudgeX), shift(icon.nudgeY)),
         child: Center(
           child: Image(
             image: icon.image,
