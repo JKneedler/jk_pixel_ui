@@ -21,7 +21,6 @@ export 'src/widgets/qv_card_border.dart';
 export 'src/widgets/qv_check_box.dart';
 export 'src/widgets/qv_confirmation_modal.dart';
 export 'src/widgets/qv_draggable_sheet.dart';
-export 'src/widgets/qv_fade_in.dart';
 export 'src/widgets/qv_fading_scrollable.dart';
 export 'src/widgets/qv_gray_filter.dart';
 export 'src/widgets/qv_inset_background.dart';

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../style/qv_icon.dart';
 import 'qv_button.dart';
 import 'qv_inset_background.dart';
 import 'qv_text_styles.dart';
@@ -13,7 +14,7 @@ class QvSegmentedControlItem<T> {
 
   final T value;
   final String label;
-  final IconData? icon;
+  final QvIconData? icon;
   final Color? color;
 }
 
@@ -108,12 +109,10 @@ class QvSegmentedControl<T> extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   if (item.icon != null) ...[
-                                    Icon(
-                                      item.icon,
+                                    QvIcon(
+                                      item.icon!,
                                       size: 24,
                                       color: segmentColor,
-                                      // Icons are drawn solid.
-                                      fill: 1,
                                     ),
                                     const SizedBox(height: 4),
                                   ],

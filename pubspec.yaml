@@ -13,7 +13,6 @@ dependencies:
     sdk: flutter
   flutter_bloc: ^9.0.0
   equatable: ^2.0.7
-  material_symbols_icons: ^4.2960.0
 
 dev_dependencies:
   flutter_test:

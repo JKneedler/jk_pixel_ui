@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import '../style/qv_icon.dart';
 import 'qv_button.dart';
 import 'qv_inset_background.dart';
@@ -187,7 +186,6 @@ class QvMonthCalendar extends StatelessWidget {
                         label,
                         style: QvType.small.copyWith(
                           color: colorScheme.onSurface.withValues(alpha: 0.5),
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -229,19 +227,20 @@ class QvMonthCalendar extends StatelessWidget {
                         : isSelected
                             ? colorScheme.onPrimary
                             : colorScheme.onSurface,
-                    fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
                   ),
                 ),
                 SizedBox(
                   height: 5,
                   child: hasMark
-                      ? Icon(
-                          Symbols.circle,
-                          size: 5,
-                          fill: 1,
-                          color: isSelected
-                              ? colorScheme.onPrimary
-                              : colorScheme.primary,
+                      // One square pixel block, like the rest of the art.
+                      ? Center(
+                          child: Container(
+                            width: 4,
+                            height: 4,
+                            color: isSelected
+                                ? colorScheme.onPrimary
+                                : colorScheme.primary,
+                          ),
                         )
                       : null,
                 ),
