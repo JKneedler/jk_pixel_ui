@@ -24,6 +24,7 @@ export 'src/widgets/qv_draggable_sheet.dart';
 export 'src/widgets/qv_fading_scrollable.dart';
 export 'src/widgets/qv_gray_filter.dart';
 export 'src/widgets/qv_inset_background.dart';
+export 'src/widgets/qv_loading_indicator.dart';
 export 'src/widgets/qv_month_calendar.dart';
 export 'src/widgets/qv_number_wheel_picker.dart';
 export 'src/widgets/qv_picker_sheet.dart';
